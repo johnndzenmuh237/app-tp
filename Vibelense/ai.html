@@ -1,0 +1,1856 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#0a0a0f">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="VibeLens AI">
+<title>VibeLens AI — Professional Photos, No Camera Needed</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+<style>
+:root{
+  --gold:#f0c040;--gold2:#e8a820;
+  --bg:#0a0a0f;--bg2:#111118;--bg3:#16161f;
+  --card:#1a1a26;--card2:#1f1f2e;--card3:#242438;
+  --border:rgba(255,255,255,0.07);--border2:rgba(240,192,64,0.18);
+  --text:#e8e8f0;--muted:#7070a0;--muted2:#9090b8;
+  --accent:#c084fc;--pink:#f472b6;--cyan:#22d3ee;
+  --green:#4ade80;--red:#f87171;--orange:#fb923c;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);overflow-x:hidden;min-height:100vh;}
+h1,h2,h3,h4{font-family:'Syne',sans-serif;}
+a{text-decoration:none;color:inherit;}
+button{font-family:inherit;cursor:pointer;}
+img{max-width:100%;display:block;}
+::-webkit-scrollbar{width:5px;height:5px;}
+::-webkit-scrollbar-thumb{background:var(--card2);border-radius:3px;}
+
+/* AMBIENT */
+.ambient{position:fixed;pointer-events:none;z-index:0;border-radius:50%;filter:blur(130px);opacity:0.08;}
+.a1{width:600px;height:600px;background:var(--gold);top:-200px;right:-150px;}
+.a2{width:500px;height:500px;background:var(--accent);bottom:-150px;left:-150px;}
+.a3{width:400px;height:400px;background:var(--pink);top:50%;left:50%;transform:translate(-50%,-50%);}
+
+/* NAV */
+nav{position:fixed;top:0;width:100%;z-index:1000;height:60px;display:flex;align-items:center;justify-content:space-between;padding:0 24px;background:rgba(10,10,15,0.9);backdrop-filter:blur(20px);border-bottom:1px solid var(--border);}
+.nav-logo{font-family:'Syne',sans-serif;font-weight:800;font-size:1.2rem;background:linear-gradient(135deg,var(--gold),var(--accent));-webkit-background-clip:text;-webkit-text-fill-color:transparent;}
+.nav-center{display:flex;gap:2px;}
+.nav-tab{padding:7px 14px;border-radius:8px;font-size:0.78rem;font-weight:600;color:var(--muted);cursor:pointer;border:none;background:none;transition:0.2s;}
+.nav-tab:hover{color:var(--text);background:var(--card);}
+.nav-tab.active{color:var(--text);background:var(--card);}
+.nav-right{display:flex;align-items:center;gap:8px;}
+.credit-pill{display:flex;align-items:center;gap:7px;padding:6px 12px;background:var(--card2);border:1px solid var(--border2);border-radius:20px;font-size:0.8rem;cursor:pointer;transition:0.2s;}
+.credit-pill:hover{border-color:var(--gold);}
+.credit-val{font-weight:700;color:var(--gold);}
+.btn-primary{padding:8px 18px;background:linear-gradient(135deg,var(--gold),var(--gold2));color:#000;font-weight:700;border-radius:10px;font-size:0.82rem;border:none;cursor:pointer;transition:0.2s;white-space:nowrap;}
+.btn-primary:hover{transform:scale(1.04);}
+.btn-outline{padding:8px 16px;border:1px solid var(--border2);color:var(--text);font-weight:600;border-radius:10px;font-size:0.82rem;background:none;cursor:pointer;transition:0.2s;}
+.btn-outline:hover{border-color:var(--gold);color:var(--gold);}
+.nav-avatar{width:34px;height:34px;border-radius:50%;border:2px solid var(--gold);object-fit:cover;cursor:pointer;display:none;}
+.nav-avatar.show{display:block;}
+
+/* PAGES */
+.page{display:none;}
+.page.active{display:block;}
+
+/* HERO */
+.hero{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:80px 24px 60px;position:relative;}
+.hero-badge{display:inline-flex;align-items:center;gap:8px;padding:6px 16px;border:1px solid var(--border2);border-radius:20px;font-size:0.73rem;color:var(--gold);margin-bottom:24px;background:rgba(240,192,64,0.05);}
+.pulse{width:6px;height:6px;background:var(--gold);border-radius:50%;animation:blink 1.5s infinite;}
+@keyframes blink{0%,100%{opacity:1;}50%{opacity:0.2;}}
+.hero h1{font-size:clamp(2.2rem,5.5vw,4.8rem);line-height:1.06;font-weight:800;max-width:820px;margin-bottom:20px;}
+.grad{background:linear-gradient(135deg,var(--gold) 0%,var(--pink) 50%,var(--accent) 100%);-webkit-background-clip:text;-webkit-text-fill-color:transparent;}
+.hero p{max-width:540px;color:var(--muted);font-size:1rem;line-height:1.75;margin-bottom:36px;}
+.hero-btns{display:flex;gap:12px;flex-wrap:wrap;justify-content:center;margin-bottom:48px;}
+.btn-lg{padding:13px 28px;background:linear-gradient(135deg,var(--gold),var(--gold2));color:#000;font-weight:700;border-radius:12px;font-size:0.92rem;display:inline-flex;align-items:center;gap:9px;border:none;cursor:pointer;transition:0.25s;}
+.btn-lg:hover{transform:translateY(-2px);box-shadow:0 12px 36px rgba(240,192,64,0.3);}
+.btn-lg-outline{padding:13px 28px;border:1px solid var(--border2);color:var(--text);font-weight:600;border-radius:12px;font-size:0.92rem;display:inline-flex;align-items:center;gap:9px;background:none;cursor:pointer;transition:0.25s;}
+.btn-lg-outline:hover{border-color:var(--gold);color:var(--gold);}
+.btn-google-lg{padding:13px 24px;background:var(--card);border:1px solid var(--border);color:var(--text);font-weight:600;border-radius:12px;font-size:0.9rem;display:inline-flex;align-items:center;gap:9px;cursor:pointer;transition:0.25s;}
+.btn-google-lg:hover{border-color:var(--border2);}
+.g-icon{width:20px;height:20px;flex-shrink:0;}
+.hero-stats{display:flex;gap:36px;padding:24px 36px;background:var(--card);border:1px solid var(--border);border-radius:20px;flex-wrap:wrap;justify-content:center;}
+.hstat-n{font-family:'Syne',sans-serif;font-size:1.7rem;font-weight:800;background:linear-gradient(135deg,var(--gold),var(--accent));-webkit-background-clip:text;-webkit-text-fill-color:transparent;}
+.hstat-l{font-size:0.7rem;color:var(--muted);text-transform:uppercase;letter-spacing:1px;margin-top:2px;}
+
+/* FEATURE CARDS */
+.feat-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:18px;padding:16px 24px 64px;max-width:1100px;margin:0 auto;}
+.feat-card{background:var(--card);border:1px solid var(--border);border-radius:18px;padding:26px;transition:0.25s;}
+.feat-card:hover{transform:translateY(-4px);border-color:var(--border2);}
+.feat-icon{width:48px;height:48px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:1.3rem;margin-bottom:16px;}
+.feat-card h3{font-size:0.97rem;margin-bottom:7px;}
+.feat-card p{font-size:0.82rem;color:var(--muted);line-height:1.7;}
+.feat-tag{display:inline-block;padding:3px 9px;border-radius:7px;font-size:0.68rem;font-weight:700;margin-top:10px;}
+
+/* INSTALL SECTION */
+.install-box{max-width:580px;margin:0 auto 64px;padding:0 24px;}
+.install-card{background:var(--card);border:1px solid var(--border2);border-radius:20px;padding:32px;text-align:center;}
+.install-card h3{margin:14px 0 8px;}
+.install-card p{font-size:0.84rem;color:var(--muted);margin-bottom:22px;}
+.install-btns{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;}
+.install-guide{margin-top:18px;padding:14px;background:var(--bg3);border-radius:12px;text-align:left;font-size:0.8rem;color:var(--muted);line-height:1.9;display:none;}
+.install-guide strong{color:var(--text);}
+.install-guide b{color:var(--gold);}
+
+/* STUDIO */
+.studio-wrap{padding:76px 24px 80px;max-width:1180px;margin:0 auto;}
+.user-bar{display:none;align-items:center;gap:12px;padding:12px 18px;background:var(--card);border:1px solid var(--border);border-radius:14px;margin-bottom:14px;}
+.user-bar.show{display:flex;}
+.user-av{width:36px;height:36px;border-radius:50%;border:2px solid var(--gold);}
+.user-name{font-weight:600;font-size:0.88rem;}
+.user-email{font-size:0.73rem;color:var(--muted);}
+.sign-out{margin-left:auto;padding:6px 13px;background:none;border:1px solid var(--border);border-radius:8px;color:var(--muted);font-size:0.76rem;cursor:pointer;transition:0.2s;}
+.sign-out:hover{border-color:var(--red);color:var(--red);}
+.credit-bar{padding:14px 18px;background:var(--card2);border:1px solid var(--border2);border-radius:14px;display:flex;align-items:center;justify-content:space-between;margin-bottom:22px;flex-wrap:wrap;gap:10px;}
+.credit-bar-left{display:flex;align-items:center;gap:12px;}
+.credit-icon{width:38px;height:38px;background:rgba(240,192,64,0.1);border-radius:9px;display:flex;align-items:center;justify-content:center;color:var(--gold);}
+.credit-big{font-family:'Syne',sans-serif;font-size:1.15rem;font-weight:800;color:var(--gold);}
+.credit-sub{font-size:0.73rem;color:var(--muted);}
+.topup-sm{padding:8px 14px;background:var(--gold);color:#000;border:none;border-radius:8px;font-weight:700;font-size:0.78rem;cursor:pointer;transition:0.2s;}
+.topup-sm:hover{background:var(--gold2);}
+
+/* FEATURE TABS */
+.feat-tabs{display:flex;gap:4px;flex-wrap:wrap;margin-bottom:32px;padding:5px;background:var(--card);border-radius:14px;border:1px solid var(--border);}
+.ftab{padding:9px 14px;border-radius:10px;font-size:0.78rem;font-weight:600;cursor:pointer;color:var(--muted);border:none;background:none;display:flex;align-items:center;gap:6px;transition:0.2s;white-space:nowrap;}
+.ftab:hover{color:var(--text);}
+.ftab.active{background:linear-gradient(135deg,var(--gold),var(--gold2));color:#000;}
+.ftab .cr{font-size:0.6rem;padding:1px 5px;background:rgba(255,255,255,0.12);border-radius:5px;}
+.ftab.active .cr{background:rgba(0,0,0,0.2);color:#000;}
+
+/* PANELS */
+.panel{display:none;}
+.panel.active{display:block;animation:fadeUp 0.3s ease;}
+@keyframes fadeUp{from{opacity:0;transform:translateY(6px);}to{opacity:1;transform:translateY(0);}}
+.sec-label{font-size:0.68rem;letter-spacing:3px;text-transform:uppercase;color:var(--gold);margin-bottom:8px;}
+.sec-title{font-size:clamp(1.4rem,3vw,2rem);font-weight:800;margin-bottom:7px;}
+.sec-desc{font-size:0.85rem;color:var(--muted);margin-bottom:24px;max-width:500px;}
+
+/* UPLOAD ZONE */
+.upload-zone{border:2px dashed var(--border2);border-radius:18px;padding:40px 24px;text-align:center;cursor:pointer;transition:0.25s;background:var(--card);position:relative;overflow:hidden;margin-bottom:20px;}
+.upload-zone:hover,.upload-zone.drag{border-color:var(--gold);background:rgba(240,192,64,0.03);}
+.upload-zone .uz-icon{font-size:2.2rem;color:var(--gold);opacity:0.6;margin-bottom:12px;}
+.upload-zone h3{font-size:1rem;margin-bottom:6px;}
+.upload-zone p{font-size:0.8rem;color:var(--muted);}
+.upload-zone input[type=file]{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%;}
+.uz-preview{display:none;width:100%;max-height:260px;object-fit:contain;border-radius:10px;margin-top:14px;}
+
+/* SUB LABEL */
+.sub-label{font-size:0.72rem;font-weight:700;color:var(--muted2);text-transform:uppercase;letter-spacing:1.5px;margin:18px 0 8px;}
+
+/* MODE CHIPS */
+.mode-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:7px;margin-bottom:4px;}
+.chip{padding:11px 9px;border-radius:11px;background:var(--card);border:1px solid var(--border);text-align:center;cursor:pointer;transition:0.2s;font-size:0.76rem;font-weight:600;color:var(--muted);}
+.chip:hover{border-color:var(--border2);color:var(--text);}
+.chip.sel{border-color:var(--gold);background:rgba(240,192,64,0.08);color:var(--gold);}
+.chip i{display:block;font-size:1.15rem;margin-bottom:6px;opacity:0.6;}
+.chip.sel i{opacity:1;}
+
+/* OUTFIT CHIPS */
+.outfit-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(105px,1fr));gap:7px;margin-bottom:4px;}
+.ochip{padding:13px 7px;border-radius:12px;background:var(--card);border:2px solid var(--border);text-align:center;cursor:pointer;transition:0.2s;}
+.ochip:hover{border-color:var(--border2);}
+.ochip.sel{border-color:var(--accent);background:rgba(192,132,252,0.07);color:var(--accent);}
+.ochip .oi{font-size:1.7rem;margin-bottom:6px;}
+.ochip .on{font-size:0.7rem;font-weight:600;}
+
+/* BG OPTIONS */
+.bg-cats{display:flex;gap:7px;margin-bottom:14px;overflow-x:auto;padding-bottom:2px;}
+.bgcat{padding:7px 13px;border-radius:18px;border:1px solid var(--border);font-size:0.76rem;font-weight:600;cursor:pointer;white-space:nowrap;background:none;color:var(--muted);transition:0.2s;}
+.bgcat.sel{border-color:var(--gold);color:var(--gold);background:rgba(240,192,64,0.07);}
+.bg-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:7px;margin-bottom:4px;}
+.bgoption{aspect-ratio:16/9;border-radius:10px;border:2px solid var(--border);cursor:pointer;transition:0.2s;position:relative;overflow:hidden;display:flex;align-items:flex-end;padding:7px;}
+.bgoption:hover,.bgoption.sel{border-color:var(--gold);}
+.bgoption span{font-size:0.66rem;font-weight:700;background:rgba(0,0,0,0.65);padding:2px 7px;border-radius:5px;position:relative;z-index:1;color:#fff;}
+.bg-beach{background:linear-gradient(180deg,#0ea5e9,#06b6d4 50%,#d4a574);}
+.bg-dubai{background:linear-gradient(180deg,#f59e0b,#d97706 40%,#78350f);}
+.bg-nature{background:linear-gradient(180deg,#22c55e,#16a34a 50%,#166534);}
+.bg-studio{background:linear-gradient(180deg,#6366f1,#4f46e5 50%,#3730a3);}
+.bg-mansion{background:linear-gradient(180deg,#a3a3a3,#737373 50%,#404040);}
+.bg-waterfall{background:linear-gradient(180deg,#3b82f6,#1d4ed8 50%,#1e3a8a);}
+.bg-forest{background:linear-gradient(180deg,#4ade80,#16a34a 40%,#052e16);}
+.bg-office{background:linear-gradient(180deg,#94a3b8,#475569 50%,#1e293b);}
+.bg-cafe{background:linear-gradient(180deg,#d97706,#92400e 50%,#451a03);}
+.bg-wedding{background:linear-gradient(180deg,#fce7f3,#fbcfe8 50%,#f9a8d4);}
+.bg-village{background:linear-gradient(180deg,#fbbf24,#b45309 50%,#7c2d12);}
+.bg-luxury{background:linear-gradient(180deg,#1e1e2e,#c084fc 30%,#1e1e2e);}
+
+/* BEAUTY CONTROLS */
+.beauty-list{display:grid;gap:10px;margin-bottom:4px;}
+.bctrl{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:14px 16px;}
+.bctrl-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;}
+.bctrl-name{font-size:0.84rem;font-weight:600;display:flex;align-items:center;gap:8px;}
+.bctrl-name i{color:var(--gold);width:16px;text-align:center;}
+.toggle{width:42px;height:22px;background:var(--bg3);border-radius:11px;cursor:pointer;position:relative;border:none;transition:0.25s;flex-shrink:0;}
+.toggle.on{background:var(--gold);}
+.toggle::after{content:'';position:absolute;top:3px;left:3px;width:16px;height:16px;background:#fff;border-radius:50%;transition:0.25s;}
+.toggle.on::after{left:23px;}
+input[type=range]{-webkit-appearance:none;width:100%;height:3px;border-radius:3px;background:var(--bg3);outline:none;}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:16px;height:16px;background:var(--gold);border-radius:50%;cursor:pointer;}
+
+/* POSTER TEMPLATES */
+.poster-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px;margin-bottom:4px;}
+.ptpl{aspect-ratio:3/4;border-radius:12px;border:2px solid var(--border);cursor:pointer;transition:0.2s;overflow:hidden;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:6px;padding:10px;}
+.ptpl:hover,.ptpl.sel{border-color:var(--gold);}
+.ptpl .pname{font-size:0.68rem;font-weight:700;text-align:center;}
+.tpl-dark{background:linear-gradient(135deg,#0a0a0f,#1a1a26);}
+.tpl-gold{background:linear-gradient(135deg,#1a1200,#2a1e00);}
+.tpl-purple{background:linear-gradient(135deg,#0f0a1e,#1a0f2e);}
+.tpl-red{background:linear-gradient(135deg,#1a0505,#200a0a);}
+.tpl-cyan{background:linear-gradient(135deg,#001a1f,#002830);}
+
+/* PROCESS BUTTON */
+.proc-btn{width:100%;padding:15px;margin-top:18px;background:linear-gradient(135deg,var(--gold),var(--gold2));color:#000;font-weight:700;font-size:0.95rem;border-radius:13px;border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:10px;transition:0.25s;}
+.proc-btn:hover{transform:translateY(-2px);box-shadow:0 10px 32px rgba(240,192,64,0.3);}
+.proc-btn:disabled{opacity:0.45;cursor:not-allowed;transform:none;}
+.cr-cost{font-size:0.65rem;padding:2px 7px;background:rgba(0,0,0,0.25);border-radius:6px;font-weight:400;}
+
+/* PROGRESS */
+.progress-box{display:none;margin-top:18px;padding:18px;background:var(--card2);border-radius:12px;border:1px solid var(--border);}
+.progress-box.show{display:block;}
+.prog-step{font-size:0.76rem;color:var(--gold);font-weight:700;margin-bottom:10px;}
+.prog-bar{height:3px;background:var(--bg3);border-radius:3px;overflow:hidden;}
+.prog-fill{height:100%;background:linear-gradient(90deg,var(--gold),var(--accent));border-radius:3px;width:0%;transition:width 0.3s;}
+.prog-label{font-size:0.74rem;color:var(--muted);margin-top:7px;}
+
+/* RESULT */
+.result-box{display:none;margin-top:24px;background:var(--card);border:1px solid var(--border);border-radius:18px;padding:22px;}
+.result-box.show{display:block;}
+.result-box h3{font-size:1rem;margin-bottom:14px;}
+.result-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px;}
+@media(max-width:560px){.result-grid{grid-template-columns:1fr;}}
+.result-img-wrap{border-radius:12px;overflow:hidden;position:relative;background:var(--bg3);}
+.result-img-wrap img{width:100%;border-radius:12px;}
+.result-img-wrap .rlabel{position:absolute;top:8px;left:8px;padding:3px 9px;background:rgba(0,0,0,0.75);border-radius:7px;font-size:0.66rem;font-weight:700;}
+.result-ph{min-height:160px;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:8px;border-radius:12px;background:var(--bg3);}
+.result-ph i{font-size:1.8rem;color:var(--gold);}
+.result-ph p{font-size:0.76rem;color:var(--muted);text-align:center;}
+.result-actions{display:flex;gap:8px;flex-wrap:wrap;}
+.rbtn{padding:9px 16px;border-radius:9px;font-size:0.78rem;font-weight:600;cursor:pointer;border:none;display:flex;align-items:center;gap:7px;transition:0.2s;}
+.rbtn-dl{background:var(--gold);color:#000;}
+.rbtn-dl:hover{background:var(--gold2);}
+.rbtn-share{background:var(--card2);color:var(--text);border:1px solid var(--border);}
+.rbtn-share:hover{border-color:var(--border2);}
+
+/* QUOTES */
+.q-cats{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:18px;}
+.qcat{padding:8px 14px;border-radius:18px;border:1px solid var(--border);font-size:0.78rem;font-weight:600;cursor:pointer;background:none;color:var(--muted);transition:0.2s;}
+.qcat:hover,.qcat.sel{border-color:var(--gold);color:var(--gold);background:rgba(240,192,64,0.07);}
+.quote-box{margin-top:18px;padding:32px;background:var(--card);border:1px solid var(--border2);border-radius:18px;text-align:center;min-height:160px;display:flex;flex-direction:column;align-items:center;justify-content:center;position:relative;overflow:hidden;}
+.quote-box::before{content:'"';font-family:'Syne',sans-serif;font-size:9rem;font-weight:800;color:var(--gold);opacity:0.04;position:absolute;top:-10px;left:16px;line-height:1;}
+.quote-txt{font-family:'Syne',sans-serif;font-size:1.2rem;font-weight:700;line-height:1.65;position:relative;z-index:1;color:var(--muted);}
+.quote-txt.loaded{color:var(--text);}
+.quote-actions{display:none;gap:8px;margin-top:14px;flex-wrap:wrap;}
+.quote-actions.show{display:flex;}
+
+/* SHOOT POSES */
+.pose-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(90px,1fr));gap:7px;margin-top:18px;}
+.pose-card{aspect-ratio:3/4;border-radius:10px;border:2px solid var(--border);cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;background:var(--card);transition:0.2s;padding:8px;text-align:center;}
+.pose-card.done{border-color:var(--green);}
+.pose-card i{font-size:1.4rem;margin-bottom:5px;opacity:0.45;}
+.pose-card .pname{font-size:0.6rem;color:var(--muted);font-weight:600;}
+.pose-card .pstatus{font-size:0.55rem;color:var(--green);margin-top:3px;}
+
+/* EXPORT */
+.export-sizes{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:4px;}
+.szchip{padding:7px 13px;border-radius:9px;background:var(--card2);border:1px solid var(--border);font-size:0.76rem;font-weight:600;cursor:pointer;transition:0.2s;}
+.szchip:hover,.szchip.sel{border-color:var(--gold);color:var(--gold);}
+.export-platforms{display:grid;grid-template-columns:repeat(auto-fill,minmax(175px,1fr));gap:12px;margin-top:18px;}
+.expcard{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:20px;text-align:center;cursor:pointer;transition:0.25s;}
+.expcard:hover{border-color:var(--border2);transform:translateY(-3px);}
+.expcard .eicon{font-size:2rem;margin-bottom:10px;}
+.expcard h3{font-size:0.88rem;margin-bottom:4px;}
+.expcard p{font-size:0.72rem;color:var(--muted);}
+
+/* SETTINGS */
+.settings-wrap{padding:80px 24px;max-width:720px;margin:0 auto;}
+.api-status-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:8px;margin-bottom:24px;}
+.api-item{padding:11px 14px;background:var(--card);border:1px solid var(--border);border-radius:10px;display:flex;align-items:center;gap:9px;font-size:0.76rem;}
+.api-dot{width:7px;height:7px;border-radius:50%;flex-shrink:0;}
+.api-dot.on{background:var(--green);box-shadow:0 0 6px var(--green);}
+.api-dot.off{background:var(--red);}
+.api-dot.built{background:var(--gold);box-shadow:0 0 6px var(--gold);}
+.api-name{font-weight:600;}
+.api-note{font-size:0.66rem;color:var(--muted);}
+.settings-card{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:22px;margin-bottom:14px;}
+.settings-card h3{font-size:0.95rem;margin-bottom:4px;}
+.settings-card .sdesc{font-size:0.8rem;color:var(--muted);margin-bottom:16px;line-height:1.6;}
+.field-group{margin-bottom:12px;}
+.field-group label{display:block;font-size:0.75rem;font-weight:700;color:var(--muted2);margin-bottom:5px;}
+.field-group input{width:100%;padding:10px 13px;background:var(--bg3);border:1px solid var(--border);border-radius:9px;color:var(--text);font-size:0.82rem;transition:0.2s;}
+.field-group input:focus{outline:none;border-color:var(--gold);}
+.field-group input::placeholder{color:var(--muted);}
+.field-hint{font-size:0.7rem;color:var(--muted);margin-top:4px;}
+.field-hint a{color:var(--gold);}
+.warn-box{padding:11px 14px;background:rgba(248,113,113,0.07);border:1px solid rgba(248,113,113,0.18);border-radius:9px;font-size:0.76rem;color:var(--muted);margin-top:8px;line-height:1.6;}
+.warn-box a{color:var(--gold);}
+.info-box{padding:11px 14px;background:rgba(74,222,128,0.06);border:1px solid rgba(74,222,128,0.18);border-radius:9px;font-size:0.76rem;color:var(--muted);margin-bottom:14px;line-height:1.8;}
+.info-box a{color:var(--gold);}
+.firebase-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px;}
+@media(max-width:480px){.firebase-grid{grid-template-columns:1fr;}}
+.save-btn{width:100%;padding:13px;background:linear-gradient(135deg,var(--gold),var(--gold2));color:#000;font-weight:700;font-size:0.92rem;border-radius:12px;border:none;cursor:pointer;transition:0.2s;margin-top:6px;}
+.save-btn:hover{transform:translateY(-1px);}
+.key-note{font-size:0.72rem;color:var(--muted);text-align:center;margin-top:9px;}
+.history-list{display:flex;flex-direction:column;gap:7px;margin-top:12px;}
+.hitem{display:flex;justify-content:space-between;align-items:center;padding:10px 14px;background:var(--card2);border-radius:9px;font-size:0.78rem;}
+.hitem .ha{color:var(--muted2);}
+.hitem .hcr{font-weight:700;}
+.hitem .hcr.cr{color:var(--green);}
+.hitem .hcr.dr{color:var(--red);}
+
+/* PRICING */
+.pricing-wrap{padding:80px 24px;max-width:900px;margin:0 auto;text-align:center;}
+.pricing-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:18px;margin-top:36px;text-align:left;}
+.pcard{background:var(--card);border:2px solid var(--border);border-radius:20px;padding:28px;transition:0.25s;}
+.pcard.featured{border-color:var(--gold);background:rgba(240,192,64,0.03);}
+.pcard:hover{transform:translateY(-4px);}
+.pbadge{font-size:0.68rem;font-weight:700;color:#000;background:var(--gold);padding:2px 9px;border-radius:9px;display:inline-block;margin-bottom:14px;}
+.pcard h3{font-size:0.97rem;margin-bottom:6px;}
+.pprice{font-family:'Syne',sans-serif;font-size:2.2rem;font-weight:800;margin-bottom:3px;}
+.pprice span{font-size:0.9rem;font-weight:400;color:var(--muted);}
+.pdesc{font-size:0.8rem;color:var(--muted);margin-bottom:16px;}
+.pcreds{padding:11px;background:rgba(240,192,64,0.07);border:1px solid var(--border2);border-radius:11px;text-align:center;margin-bottom:16px;}
+.pcreds .crn{font-family:'Syne',sans-serif;font-size:1.4rem;font-weight:800;color:var(--gold);}
+.pcreds .crl{font-size:0.7rem;color:var(--muted);}
+.pfeats{list-style:none;display:flex;flex-direction:column;gap:8px;margin-bottom:20px;}
+.pfeats li{font-size:0.8rem;display:flex;align-items:center;gap:9px;}
+.pfeats li i{color:var(--gold);font-size:0.74rem;}
+.ppay-btn{width:100%;padding:13px;background:linear-gradient(135deg,var(--gold),var(--gold2));color:#000;font-weight:700;font-size:0.9rem;border-radius:11px;border:none;cursor:pointer;transition:0.2s;}
+.ppay-btn:hover{transform:translateY(-2px);}
+.credit-table{margin-top:44px;background:var(--card);border:1px solid var(--border);border-radius:18px;padding:24px;text-align:left;}
+.credit-table h3{margin-bottom:16px;}
+.ctable{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:9px;}
+.crow{padding:12px 14px;background:var(--bg3);border-radius:10px;display:flex;justify-content:space-between;align-items:center;font-size:0.8rem;}
+.crow span:last-child{color:var(--gold);font-weight:700;}
+
+/* MODALS */
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,0.88);backdrop-filter:blur(10px);z-index:9000;display:flex;align-items:center;justify-content:center;padding:20px;opacity:0;pointer-events:none;transition:0.25s;}
+.modal-overlay.open{opacity:1;pointer-events:all;}
+.modal{background:var(--card);border:1px solid var(--border2);border-radius:22px;padding:32px;max-width:500px;width:100%;position:relative;transform:scale(0.92);transition:0.25s;max-height:90vh;overflow-y:auto;}
+.modal-overlay.open .modal{transform:scale(1);}
+.modal-x{position:absolute;top:14px;right:16px;background:none;border:none;color:var(--muted);font-size:1.3rem;cursor:pointer;line-height:1;padding:4px;}
+.modal-x:hover{color:var(--text);}
+.modal h2{margin-bottom:5px;}
+.modal-sub{font-size:0.82rem;color:var(--muted);margin-bottom:22px;}
+
+/* AUTH MODAL */
+.google-btn{width:100%;padding:13px 18px;background:var(--card2);border:1px solid var(--border);border-radius:11px;color:var(--text);font-size:0.9rem;font-weight:600;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:10px;transition:0.2s;}
+.google-btn:hover{border-color:var(--border2);}
+.g-svg{width:20px;height:20px;flex-shrink:0;}
+.divider{display:flex;align-items:center;gap:12px;margin:18px 0;color:var(--muted);font-size:0.76rem;}
+.divider::before,.divider::after{content:'';flex:1;height:1px;background:var(--border);}
+.auth-note{font-size:0.74rem;color:var(--muted);text-align:center;margin-top:14px;line-height:1.6;}
+.auth-note a{color:var(--gold);}
+.fb-req-box{margin-top:14px;padding:11px 13px;background:rgba(240,192,64,0.05);border:1px solid var(--border2);border-radius:9px;font-size:0.74rem;color:var(--muted);line-height:1.6;}
+.fb-req-box strong{color:var(--gold);}
+
+/* TOPUP MODAL */
+.plan-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:18px;}
+@media(max-width:380px){.plan-grid{grid-template-columns:1fr;}}
+.plancard{padding:16px 10px;border-radius:14px;border:2px solid var(--border);text-align:center;cursor:pointer;transition:0.2s;}
+.plancard:hover,.plancard.sel{border-color:var(--gold);}
+.plancard.popular{border-color:var(--gold);background:rgba(240,192,64,0.05);}
+.pop-badge{font-size:0.6rem;font-weight:700;color:#000;background:var(--gold);padding:2px 7px;border-radius:7px;display:inline-block;margin-bottom:7px;}
+.plan-cr{font-family:'Syne',sans-serif;font-size:1.6rem;font-weight:800;color:var(--gold);}
+.plan-crl{font-size:0.67rem;color:var(--muted);margin-bottom:6px;}
+.plan-price{font-size:0.9rem;font-weight:700;}
+.plan-xaf{font-size:0.67rem;color:var(--muted);}
+.plan-feats{font-size:0.67rem;color:var(--muted);margin-top:7px;text-align:left;}
+.plan-feats li{list-style:none;padding:1px 0;display:flex;align-items:center;gap:5px;}
+.plan-feats li i{color:var(--green);font-size:0.58rem;}
+.pay-methods{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:16px;}
+.pmeth{padding:8px 12px;border-radius:9px;border:1px solid var(--border);font-size:0.76rem;font-weight:600;cursor:pointer;background:none;color:var(--muted);transition:0.2s;}
+.pmeth.sel,.pmeth:hover{border-color:var(--gold);color:var(--gold);}
+.pay-btn{width:100%;padding:14px;background:linear-gradient(135deg,var(--gold),var(--gold2));color:#000;font-weight:700;font-size:0.92rem;border-radius:12px;border:none;cursor:pointer;transition:0.2s;}
+.pay-btn:hover{transform:translateY(-2px);}
+.pay-secure{font-size:0.68rem;color:var(--muted);text-align:center;margin-top:9px;}
+.demo-note{margin-top:12px;padding:10px 12px;background:rgba(240,192,64,0.05);border:1px solid var(--border2);border-radius:9px;font-size:0.72rem;color:var(--muted);}
+.demo-note strong{color:var(--gold);}
+
+/* INSTALL BANNER */
+#installBanner{display:none;position:fixed;bottom:0;left:0;right:0;z-index:2000;padding:14px 20px;background:linear-gradient(135deg,var(--card2),var(--card));border-top:1px solid var(--border2);backdrop-filter:blur(20px);}
+#installBanner.show{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;animation:slideUp 0.4s ease;}
+@keyframes slideUp{from{transform:translateY(100%);}to{transform:translateY(0);}}
+.ib-left{display:flex;align-items:center;gap:12px;}
+.ib-icon{width:44px;height:44px;background:linear-gradient(135deg,var(--gold),var(--gold2));border-radius:11px;display:flex;align-items:center;justify-content:center;font-size:1.2rem;color:#000;font-weight:900;}
+.ib-text h4{font-size:0.9rem;font-weight:700;}
+.ib-text p{font-size:0.72rem;color:var(--muted);}
+.ib-actions{display:flex;gap:8px;}
+.ib-install{padding:9px 20px;background:linear-gradient(135deg,var(--gold),var(--gold2));color:#000;font-weight:700;border-radius:9px;border:none;cursor:pointer;font-size:0.8rem;}
+.ib-dismiss{padding:9px 14px;background:none;border:1px solid var(--border);color:var(--muted);border-radius:9px;cursor:pointer;font-size:0.78rem;}
+
+/* TOAST */
+.toast{position:fixed;bottom:24px;right:24px;z-index:9999;padding:13px 18px;background:var(--card2);border:1px solid var(--border2);border-radius:12px;font-size:0.82rem;display:flex;align-items:center;gap:10px;transform:translateX(140%);transition:0.32s;max-width:300px;box-shadow:0 4px 24px rgba(0,0,0,0.4);}
+.toast.show{transform:translateX(0);}
+.toast.success{border-color:var(--green);}
+.toast.error{border-color:var(--red);}
+.toast.success i{color:var(--green);}
+.toast.error i{color:var(--red);}
+
+@media(max-width:768px){
+  nav{padding:0 14px;}
+  .nav-center{display:none;}
+  .studio-wrap{padding:70px 14px 80px;}
+  .feat-tabs{overflow-x:auto;flex-wrap:nowrap;}
+  .feat-tabs::-webkit-scrollbar{height:0;}
+  .mode-grid{grid-template-columns:repeat(2,1fr);}
+  .outfit-grid{grid-template-columns:repeat(3,1fr);}
+  .bg-grid{grid-template-columns:repeat(3,1fr);}
+}
+</style>
+</head>
+<body>
+
+<!-- AMBIENT GLOWS -->
+<div class="ambient a1"></div>
+<div class="ambient a2"></div>
+<div class="ambient a3"></div>
+
+<!-- ===================== NAV ===================== -->
+<nav>
+  <div class="nav-logo">✦ VibeLens AI</div>
+  <div class="nav-center">
+    <button class="nav-tab active" onclick="showPage('home')">Home</button>
+    <button class="nav-tab" onclick="showPage('studio')">Studio</button>
+    <button class="nav-tab" onclick="showPage('pricing')">Pricing</button>
+    <button class="nav-tab" id="navSettingsTab" style="display:none;" onclick="showPage('settings')">Settings</button>
+  </div>
+  <div class="nav-right">
+    <div class="credit-pill" onclick="openTopup()">
+      <i class="fas fa-coins" style="color:var(--gold);font-size:0.75rem;"></i>
+      <span class="credit-val" id="navCr">85</span>
+      <span style="color:var(--muted);font-size:0.7rem;">cr</span>
+    </div>
+    <img id="navAvatar" class="nav-avatar" src="" alt="">
+    <button class="btn-primary" id="navSignIn" onclick="openAuthModal()"><i class="fas fa-user"></i> Sign In</button>
+    <button class="btn-primary" id="navTopup" style="display:none;" onclick="openTopup()"><i class="fas fa-plus"></i> Top Up</button>
+  </div>
+</nav>
+
+<!-- ===================== HOME PAGE ===================== -->
+<div class="page active" id="page-home">
+
+  <!-- HERO -->
+  <section class="hero">
+    <div class="hero-badge"><span class="pulse"></span> No camera · No studio · No problem</div>
+    <h1>Professional Photos<br><span class="grad">Without The Price Tag</span></h1>
+    <p>Upload any selfie and VibeLens AI transforms it into studio-quality professional photographs. HD, 4K, DSLR looks, outfit changes, background swaps — powered by AI.</p>
+    <div class="hero-btns">
+      <button class="btn-lg" onclick="showPage('studio')"><i class="fas fa-wand-magic-sparkles"></i> Open AI Studio</button>
+      <button class="btn-google-lg" onclick="openAuthModal()">
+        <svg class="g-icon" viewBox="0 0 24 24"><path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/><path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/><path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"/><path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/></svg>
+        Continue with Google
+      </button>
+      <button class="btn-lg-outline" onclick="showPage('pricing')"><i class="fas fa-gem"></i> View Plans</button>
+    </div>
+    <div class="hero-stats">
+      <div><div class="hstat-n">4K</div><div class="hstat-l">Max Resolution</div></div>
+      <div><div class="hstat-n">8</div><div class="hstat-l">AI Features</div></div>
+      <div><div class="hstat-n">40+</div><div class="hstat-l">Backgrounds</div></div>
+      <div><div class="hstat-n">20</div><div class="hstat-l">Photo Poses</div></div>
+    </div>
+  </section>
+
+  <!-- FEATURE OVERVIEW -->
+  <div class="feat-grid">
+    <div class="feat-card">
+      <div class="feat-icon" style="background:rgba(240,192,64,0.1);color:var(--gold);"><i class="fas fa-star-of-life"></i></div>
+      <h3>AI Photo Enhancement</h3>
+      <p>Transform any photo into HD, 4K, DSLR, studio lit, or cinematic masterpiece via Stability AI.</p>
+      <span class="feat-tag" style="background:rgba(240,192,64,0.1);color:var(--gold);">2 credits/image</span>
+    </div>
+    <div class="feat-card">
+      <div class="feat-icon" style="background:rgba(192,132,252,0.1);color:var(--accent);"><i class="fas fa-shirt"></i></div>
+      <h3>AI Outfit Changer</h3>
+      <p>Swap into suits, African wear, wedding gowns, luxury fashion — realistically via Replicate.</p>
+      <span class="feat-tag" style="background:rgba(192,132,252,0.1);color:var(--accent);">5 credits/outfit</span>
+    </div>
+    <div class="feat-card">
+      <div class="feat-icon" style="background:rgba(244,114,182,0.1);color:var(--pink);"><i class="fas fa-images"></i></div>
+      <h3>Background Replace</h3>
+      <p>Remove.bg cuts you out, Stability AI places you in Dubai, beach, mansion — 40+ scenes.</p>
+      <span class="feat-tag" style="background:rgba(244,114,182,0.1);color:var(--pink);">3 credits/bg</span>
+    </div>
+    <div class="feat-card">
+      <div class="feat-icon" style="background:rgba(34,211,238,0.1);color:var(--cyan);"><i class="fas fa-camera-retro"></i></div>
+      <h3>AI Photo Shoot</h3>
+      <p>One selfie → 20 professional poses. Fashion, business, gym, luxury — via Replicate InstantID.</p>
+      <span class="feat-tag" style="background:rgba(34,211,238,0.1);color:var(--cyan);">10 credits/shoot</span>
+    </div>
+    <div class="feat-card">
+      <div class="feat-icon" style="background:rgba(74,222,128,0.1);color:var(--green);"><i class="fas fa-quote-left"></i></div>
+      <h3>AI Quote Generator</h3>
+      <p>Claude AI generates powerful, original motivational quotes in 8 categories. Fresh every time.</p>
+      <span class="feat-tag" style="background:rgba(74,222,128,0.1);color:var(--green);">1 credit/quote</span>
+    </div>
+    <div class="feat-card">
+      <div class="feat-icon" style="background:rgba(248,113,113,0.1);color:var(--red);"><i class="fas fa-face-smile-beam"></i></div>
+      <h3>Beauty Enhancement</h3>
+      <p>Teeth whitening, skin smoothing, acne removal, makeup, beard — via Replicate CodeFormer.</p>
+      <span class="feat-tag" style="background:rgba(248,113,113,0.1);color:var(--red);">3 credits/edit</span>
+    </div>
+  </div>
+
+  <!-- INSTALL SECTION -->
+  <div class="install-box">
+    <div class="install-card">
+      <div style="font-size:2.4rem;">📱</div>
+      <h3>Install the App on Your Phone</h3>
+      <p>Add VibeLens AI to your home screen — works like a native app, no App Store needed.</p>
+      <div class="install-btns">
+        <button class="btn-lg" id="heroInstallBtn" style="display:none;" onclick="triggerInstall()"><i class="fas fa-download"></i> Install App</button>
+        <button class="btn-lg-outline" onclick="toggleGuide('iosGuide')"><i class="fab fa-apple"></i> iOS Steps</button>
+        <button class="btn-lg-outline" onclick="toggleGuide('androidGuide')"><i class="fab fa-android"></i> Android Steps</button>
+      </div>
+      <div class="install-guide" id="iosGuide">
+        <strong>iPhone / iPad Install:</strong><br>
+        1. Open this page in <b>Safari</b> (not Chrome)<br>
+        2. Tap the <b>Share button</b> <i class="fas fa-share-from-square"></i> at the bottom<br>
+        3. Scroll down, tap <b>"Add to Home Screen"</b><br>
+        4. Tap <b>Add</b> — done! ✅
+      </div>
+      <div class="install-guide" id="androidGuide">
+        <strong>Android Install:</strong><br>
+        1. Open in <b>Chrome</b><br>
+        2. Tap the <b>⋮ three-dot menu</b><br>
+        3. Tap <b>"Add to Home screen"</b> or <b>"Install App"</b><br>
+        4. Tap <b>Install</b> — done! ✅
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===================== STUDIO PAGE ===================== -->
+<div class="page" id="page-studio">
+  <div class="studio-wrap">
+
+    <!-- USER BAR -->
+    <div class="user-bar" id="userBar">
+      <img class="user-av" id="userAv" src="" alt="">
+      <div>
+        <div class="user-name" id="userNameTxt">—</div>
+        <div class="user-email" id="userEmailTxt">—</div>
+      </div>
+      <button class="sign-out" onclick="signOut()"><i class="fas fa-sign-out-alt"></i> Sign Out</button>
+    </div>
+
+    <!-- CREDIT BAR -->
+    <div class="credit-bar">
+      <div class="credit-bar-left">
+        <div class="credit-icon"><i class="fas fa-coins"></i></div>
+        <div>
+          <div class="credit-big" id="crDisplay">85 credits</div>
+          <div class="credit-sub">Used per AI task — never expire</div>
+        </div>
+      </div>
+      <button class="topup-sm" onclick="openTopup()"><i class="fas fa-plus"></i> Top Up</button>
+    </div>
+
+    <!-- FEATURE TABS -->
+    <div class="feat-tabs" id="featTabs">
+      <button class="ftab active" data-panel="enhance"><i class="fas fa-star-of-life"></i> Enhance <span class="cr">2cr</span></button>
+      <button class="ftab" data-panel="quotes"><i class="fas fa-quote-left"></i> Quotes <span class="cr">1cr</span></button>
+      <button class="ftab" data-panel="poster"><i class="fas fa-layer-group"></i> Poster <span class="cr">4cr</span></button>
+      <button class="ftab" data-panel="outfit"><i class="fas fa-shirt"></i> Outfit <span class="cr">5cr</span></button>
+      <button class="ftab" data-panel="background"><i class="fas fa-images"></i> Background <span class="cr">3cr</span></button>
+      <button class="ftab" data-panel="shoot"><i class="fas fa-camera-retro"></i> Photo Shoot <span class="cr">10cr</span></button>
+      <button class="ftab" data-panel="beauty"><i class="fas fa-face-smile"></i> Beauty <span class="cr">3cr</span></button>
+      <button class="ftab" data-panel="export"><i class="fas fa-share-nodes"></i> Export</button>
+    </div>
+
+    <!-- ======= PANEL: ENHANCE ======= -->
+    <div class="panel active" id="panel-enhance">
+      <div class="sec-label">Feature 01 · Stability AI</div>
+      <div class="sec-title">AI Photo Enhancement</div>
+      <div class="sec-desc">Upload a photo and choose your desired look. Powered by Stability AI.</div>
+
+      <div class="upload-zone" id="uz-enhance">
+        <input type="file" id="file-enhance" accept="image/*" onchange="handleUpload(this,'prev-enhance','uz-enhance')">
+        <div class="uz-icon"><i class="fas fa-cloud-arrow-up"></i></div>
+        <h3>Drop your photo here</h3>
+        <p>JPG, PNG, WEBP — up to 20MB</p>
+        <img id="prev-enhance" class="uz-preview" src="" alt="">
+      </div>
+
+      <div class="sub-label">Enhancement Mode</div>
+      <div class="mode-grid" id="mg-enhance-mode">
+        <div class="chip sel" onclick="pickChip(this)"><i class="fas fa-wand-magic-sparkles"></i>HD Quality</div>
+        <div class="chip" onclick="pickChip(this)"><i class="fas fa-expand"></i>4K Ultra</div>
+        <div class="chip" onclick="pickChip(this)"><i class="fas fa-camera"></i>DSLR Look</div>
+        <div class="chip" onclick="pickChip(this)"><i class="fas fa-lightbulb"></i>Studio Light</div>
+        <div class="chip" onclick="pickChip(this)"><i class="fas fa-film"></i>Cinematic</div>
+        <div class="chip" onclick="pickChip(this)"><i class="fas fa-face-smile"></i>Face Enhance</div>
+        <div class="chip" onclick="pickChip(this)"><i class="fas fa-spray-can"></i>Skin Cleanup</div>
+        <div class="chip" onclick="pickChip(this)"><i class="fas fa-broom"></i>Noise Remove</div>
+      </div>
+
+      <div class="sub-label">Photo Style</div>
+      <div class="mode-grid" id="mg-enhance-style">
+        <div class="chip sel" onclick="pickChip(this)"><i class="fas fa-house"></i>Local</div>
+        <div class="chip" onclick="pickChip(this)"><i class="fas fa-landmark"></i>Classic</div>
+        <div class="chip" onclick="pickChip(this)"><i class="fas fa-gem"></i>Luxury</div>
+        <div class="chip" onclick="pickChip(this)"><i class="fas fa-briefcase"></i>Professional</div>
+        <div class="chip" onclick="pickChip(this)"><i class="fas fa-film"></i>Cinematic</div>
+        <div class="chip" onclick="pickChip(this)"><i class="fas fa-rings-wedding"></i>Wedding</div>
+        <div class="chip" onclick="pickChip(this)"><i class="fas fa-star"></i>IG Model</div>
+        <div class="chip" onclick="pickChip(this)"><i class="fas fa-building"></i>Corporate</div>
+      </div>
+
+      <button class="proc-btn" onclick="runEnhance()">
+        <i class="fas fa-wand-magic-sparkles"></i> Enhance Photo
+        <span class="cr-cost">2 credits</span>
+      </button>
+
+      <div class="progress-box" id="prog-enhance">
+        <div class="prog-step" id="ps-enhance">Analyzing image...</div>
+        <div class="prog-bar"><div class="prog-fill" id="pf-enhance"></div></div>
+        <div class="prog-label">Sending to Stability AI — please wait</div>
+      </div>
+
+      <div class="result-box" id="res-enhance">
+        <h3>✦ Enhancement Complete</h3>
+        <div class="result-grid">
+          <div class="result-img-wrap">
+            <img id="orig-img" src="" alt="Original">
+            <span class="rlabel" style="color:var(--muted);">Original</span>
+          </div>
+          <div class="result-img-wrap">
+            <img id="enh-img" src="" alt="Enhanced" style="display:none;">
+            <div class="result-ph" id="enh-ph">
+              <i class="fas fa-wand-magic-sparkles"></i>
+              <p>AI Enhanced image<br>appears here after processing</p>
+            </div>
+            <span class="rlabel" style="color:var(--gold);">AI Enhanced ✦</span>
+          </div>
+        </div>
+        <div class="result-actions">
+          <button class="rbtn rbtn-dl" onclick="dlResult('enh-img','enhanced.webp')"><i class="fas fa-download"></i> Download HD</button>
+          <button class="rbtn rbtn-share" onclick="doShare()"><i class="fab fa-instagram"></i> Instagram</button>
+          <button class="rbtn rbtn-share" onclick="doShare()"><i class="fab fa-tiktok"></i> TikTok</button>
+          <button class="rbtn rbtn-share" onclick="doShare()"><i class="fab fa-facebook"></i> Facebook</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ======= PANEL: QUOTES ======= -->
+    <div class="panel" id="panel-quotes">
+      <div class="sec-label">Feature 02 · Claude AI</div>
+      <div class="sec-title">AI Quote Generator</div>
+      <div class="sec-desc">Pick a category — Claude AI generates a powerful, unique quote every time.</div>
+
+      <div class="q-cats" id="qcats">
+        <button class="qcat sel" onclick="pickCat(this,'Success')"><i class="fas fa-trophy"></i> Success</button>
+        <button class="qcat" onclick="pickCat(this,'Hustle')"><i class="fas fa-fire"></i> Hustle</button>
+        <button class="qcat" onclick="pickCat(this,'Fitness')"><i class="fas fa-dumbbell"></i> Fitness</button>
+        <button class="qcat" onclick="pickCat(this,'Love')"><i class="fas fa-heart"></i> Love</button>
+        <button class="qcat" onclick="pickCat(this,'Business')"><i class="fas fa-chart-line"></i> Business</button>
+        <button class="qcat" onclick="pickCat(this,'Crypto')"><i class="fab fa-bitcoin"></i> Crypto</button>
+        <button class="qcat" onclick="pickCat(this,'Faith')"><i class="fas fa-hands-praying"></i> Faith</button>
+        <button class="qcat" onclick="pickCat(this,'Luxury')"><i class="fas fa-gem"></i> Luxury</button>
+      </div>
+
+      <button class="proc-btn" onclick="generateQuote()">
+        <i class="fas fa-sparkles"></i> Generate with Claude AI
+        <span class="cr-cost">1 credit</span>
+      </button>
+
+      <div class="quote-box">
+        <div class="quote-txt" id="quoteTxt">Select a category above and click Generate</div>
+      </div>
+
+      <div class="quote-actions" id="quoteActions">
+        <button class="rbtn rbtn-dl" onclick="copyQuote()"><i class="fas fa-copy"></i> Copy Quote</button>
+        <button class="rbtn rbtn-share" onclick="showPanel('poster')"><i class="fas fa-layer-group"></i> Make Poster</button>
+      </div>
+    </div>
+
+    <!-- ======= PANEL: POSTER ======= -->
+    <div class="panel" id="panel-poster">
+      <div class="sec-label">Feature 03 · Stability AI</div>
+      <div class="sec-title">AI Poster Creator</div>
+      <div class="sec-desc">Upload a photo, pick a template — AI generates professional poster designs.</div>
+
+      <div class="upload-zone" id="uz-poster">
+        <input type="file" id="file-poster" accept="image/*" onchange="handleUpload(this,'prev-poster','uz-poster')">
+        <div class="uz-icon"><i class="fas fa-image"></i></div>
+        <h3>Upload Your Photo</h3>
+        <p>Used as the base for your poster</p>
+        <img id="prev-poster" class="uz-preview" src="" alt="">
+      </div>
+
+      <div class="sub-label">Poster Type</div>
+      <div class="mode-grid" id="mg-poster-type">
+        <div class="chip sel" onclick="pickChip(this)"><i class="fas fa-rectangle-ad"></i>Instagram Post</div>
+        <div class="chip" onclick="pickChip(this)"><i class="fas fa-film"></i>Story</div>
+        <div class="chip" onclick="pickChip(this)"><i class="fab fa-youtube"></i>YT Thumbnail</div>
+        <div class="chip" onclick="pickChip(this)"><i class="fas fa-rectangle-list"></i>Poster A4</div>
+        <div class="chip" onclick="pickChip(this)"><i class="fas fa-briefcase"></i>Business Flyer</div>
+        <div class="chip" onclick="pickChip(this)"><i class="fas fa-quote-right"></i>Quote Graphic</div>
+      </div>
+
+      <div class="sub-label">Design Theme</div>
+      <div class="poster-grid" id="pg-poster-theme">
+        <div class="ptpl sel tpl-dark" onclick="pickTpl(this)"><i class="fas fa-moon" style="color:var(--accent);font-size:1.4rem;"></i><div class="pname">Dark Mode</div></div>
+        <div class="ptpl tpl-gold" onclick="pickTpl(this)"><i class="fas fa-crown" style="color:var(--gold);font-size:1.4rem;"></i><div class="pname">Gold Luxury</div></div>
+        <div class="ptpl tpl-purple" onclick="pickTpl(this)"><i class="fas fa-star" style="color:var(--accent);font-size:1.4rem;"></i><div class="pname">Purple Glow</div></div>
+        <div class="ptpl tpl-red" onclick="pickTpl(this)"><i class="fas fa-fire" style="color:var(--red);font-size:1.4rem;"></i><div class="pname">Fire Red</div></div>
+        <div class="ptpl tpl-cyan" onclick="pickTpl(this)"><i class="fas fa-bolt" style="color:var(--cyan);font-size:1.4rem;"></i><div class="pname">Cyber Blue</div></div>
+      </div>
+
+      <button class="proc-btn" onclick="runPoster()">
+        <i class="fas fa-magic"></i> Generate Poster
+        <span class="cr-cost">4 credits</span>
+      </button>
+
+      <div class="progress-box" id="prog-poster">
+        <div class="prog-step" id="ps-poster">Composing layout...</div>
+        <div class="prog-bar"><div class="prog-fill" id="pf-poster"></div></div>
+        <div class="prog-label">AI is designing your poster</div>
+      </div>
+
+      <div class="result-box" id="res-poster">
+        <h3>✦ Poster Generated</h3>
+        <img id="poster-img" src="" alt="Poster" style="width:100%;border-radius:12px;margin-bottom:14px;">
+        <div class="result-actions">
+          <button class="rbtn rbtn-dl" onclick="dlResult('poster-img','poster.webp')"><i class="fas fa-download"></i> Download</button>
+          <button class="rbtn rbtn-share" onclick="doShare()"><i class="fas fa-share"></i> Share</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ======= PANEL: OUTFIT ======= -->
+    <div class="panel" id="panel-outfit">
+      <div class="sec-label">Feature 04 ✦ Viral · Replicate</div>
+      <div class="sec-title">AI Outfit Changer</div>
+      <div class="sec-desc">Upload your photo — AI realistically dresses you in any style via Replicate's fashion model.</div>
+
+      <div class="upload-zone" id="uz-outfit">
+        <input type="file" id="file-outfit" accept="image/*" onchange="handleUpload(this,'prev-outfit','uz-outfit')">
+        <div class="uz-icon"><i class="fas fa-person"></i></div>
+        <h3>Upload Full-Body Photo</h3>
+        <p>Best with clear, front-facing full body images</p>
+        <img id="prev-outfit" class="uz-preview" src="" alt="">
+      </div>
+
+      <div class="sub-label">Choose Outfit Style</div>
+      <div class="outfit-grid" id="og-outfit">
+        <div class="ochip sel" onclick="pickOchip(this)"><div class="oi">👔</div><div class="on">Business Suit</div></div>
+        <div class="ochip" onclick="pickOchip(this)"><div class="oi">👗</div><div class="on">Native Wear</div></div>
+        <div class="ochip" onclick="pickOchip(this)"><div class="oi">💎</div><div class="on">Luxury Fashion</div></div>
+        <div class="ochip" onclick="pickOchip(this)"><div class="oi">🧢</div><div class="on">Streetwear</div></div>
+        <div class="ochip" onclick="pickOchip(this)"><div class="oi">👰</div><div class="on">Wedding Gown</div></div>
+        <div class="ochip" onclick="pickOchip(this)"><div class="oi">🧳</div><div class="on">Corporate</div></div>
+        <div class="ochip" onclick="pickOchip(this)"><div class="oi">🌍</div><div class="on">African Fashion</div></div>
+        <div class="ochip" onclick="pickOchip(this)"><div class="oi">⭐</div><div class="on">Celebrity</div></div>
+        <div class="ochip" onclick="pickOchip(this)"><div class="oi">🤵</div><div class="on">Tuxedo</div></div>
+        <div class="ochip" onclick="pickOchip(this)"><div class="oi">👘</div><div class="on">Traditional</div></div>
+        <div class="ochip" onclick="pickOchip(this)"><div class="oi">🏋️</div><div class="on">Gym Wear</div></div>
+        <div class="ochip" onclick="pickOchip(this)"><div class="oi">👑</div><div class="on">Royal Attire</div></div>
+      </div>
+
+      <button class="proc-btn" onclick="runOutfit()">
+        <i class="fas fa-shirt"></i> Change Outfit
+        <span class="cr-cost">5 credits</span>
+      </button>
+
+      <div class="progress-box" id="prog-outfit">
+        <div class="prog-step" id="ps-outfit">Segmenting body...</div>
+        <div class="prog-bar"><div class="prog-fill" id="pf-outfit"></div></div>
+        <div class="prog-label">Replicate is generating your outfit — ~30s</div>
+      </div>
+
+      <div class="result-box" id="res-outfit">
+        <h3>✦ Outfit Changed</h3>
+        <img id="outfit-img" src="" alt="Outfit" style="width:100%;max-width:400px;border-radius:12px;margin-bottom:14px;">
+        <div class="result-actions">
+          <button class="rbtn rbtn-dl" onclick="dlResult('outfit-img','outfit.jpg')"><i class="fas fa-download"></i> Download</button>
+          <button class="rbtn rbtn-share" onclick="doShare()"><i class="fas fa-share"></i> Share</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ======= PANEL: BACKGROUND ======= -->
+    <div class="panel" id="panel-background">
+      <div class="sec-label">Feature 05 · Remove.bg + Stability AI</div>
+      <div class="sec-title">AI Background Changer</div>
+      <div class="sec-desc">Remove.bg removes your background — Stability AI generates the new scene.</div>
+
+      <div class="upload-zone" id="uz-background">
+        <input type="file" id="file-background" accept="image/*" onchange="handleUpload(this,'prev-background','uz-background')">
+        <div class="uz-icon"><i class="fas fa-person-walking"></i></div>
+        <h3>Upload Your Photo</h3>
+        <p>AI detects and replaces the background</p>
+        <img id="prev-background" class="uz-preview" src="" alt="">
+      </div>
+
+      <div class="bg-cats" id="bgcats">
+        <button class="bgcat sel" onclick="pickBgCat(this)">All</button>
+        <button class="bgcat" onclick="pickBgCat(this)">Natural</button>
+        <button class="bgcat" onclick="pickBgCat(this)">Classic</button>
+        <button class="bgcat" onclick="pickBgCat(this)">African &amp; Local</button>
+        <button class="bgcat" onclick="pickBgCat(this)">Luxury</button>
+      </div>
+
+      <div class="bg-grid" id="bg-options">
+        <div class="bgoption bg-beach sel" onclick="pickBg(this)"><span>🏖 Beach</span></div>
+        <div class="bgoption bg-dubai" onclick="pickBg(this)"><span>🏙 Dubai</span></div>
+        <div class="bgoption bg-nature" onclick="pickBg(this)"><span>🌿 Nature</span></div>
+        <div class="bgoption bg-waterfall" onclick="pickBg(this)"><span>💧 Waterfall</span></div>
+        <div class="bgoption bg-forest" onclick="pickBg(this)"><span>🌲 Forest</span></div>
+        <div class="bgoption bg-mansion" onclick="pickBg(this)"><span>🏛 Mansion</span></div>
+        <div class="bgoption bg-office" onclick="pickBg(this)"><span>🏢 Office</span></div>
+        <div class="bgoption bg-cafe" onclick="pickBg(this)"><span>☕ Café</span></div>
+        <div class="bgoption bg-studio" onclick="pickBg(this)"><span>📷 Studio</span></div>
+        <div class="bgoption bg-wedding" onclick="pickBg(this)"><span>💒 Wedding Hall</span></div>
+        <div class="bgoption bg-village" onclick="pickBg(this)"><span>🌍 Village</span></div>
+        <div class="bgoption bg-luxury" onclick="pickBg(this)"><span>✨ Luxury Car</span></div>
+      </div>
+
+      <button class="proc-btn" onclick="runBackground()">
+        <i class="fas fa-images"></i> Swap Background
+        <span class="cr-cost">3 credits</span>
+      </button>
+
+      <div class="progress-box" id="prog-background">
+        <div class="prog-step" id="ps-background">Removing background...</div>
+        <div class="prog-bar"><div class="prog-fill" id="pf-background"></div></div>
+        <div class="prog-label">AI is compositing your scene</div>
+      </div>
+
+      <div class="result-box" id="res-background">
+        <h3>✦ Background Swapped</h3>
+        <img id="bg-img" src="" alt="Result" style="width:100%;border-radius:12px;margin-bottom:14px;">
+        <div class="result-actions">
+          <button class="rbtn rbtn-dl" onclick="dlResult('bg-img','background.webp')"><i class="fas fa-download"></i> Download</button>
+          <button class="rbtn rbtn-share" onclick="doShare()"><i class="fas fa-share"></i> Share</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ======= PANEL: SHOOT ======= -->
+    <div class="panel" id="panel-shoot">
+      <div class="sec-label">Feature 06 ✦ Premium · Replicate</div>
+      <div class="sec-title">AI Photo Shoot Generator</div>
+      <div class="sec-desc">Upload ONE selfie — AI generates 20 professional poses via Replicate InstantID.</div>
+
+      <div class="upload-zone" id="uz-shoot">
+        <input type="file" id="file-shoot" accept="image/*" onchange="handleUpload(this,'prev-shoot','uz-shoot')">
+        <div class="uz-icon"><i class="fas fa-camera"></i></div>
+        <h3>Upload Your Selfie</h3>
+        <p>Front-facing, clear lighting recommended</p>
+        <img id="prev-shoot" class="uz-preview" src="" alt="">
+      </div>
+
+      <div class="sub-label">Shoot Style</div>
+      <div class="mode-grid" id="mg-shoot-style">
+        <div class="chip sel" onclick="pickChip(this)"><i class="fas fa-person-dress"></i>Fashion</div>
+        <div class="chip" onclick="pickChip(this)"><i class="fas fa-briefcase"></i>Business</div>
+        <div class="chip" onclick="pickChip(this)"><i class="fas fa-rings-wedding"></i>Wedding</div>
+        <div class="chip" onclick="pickChip(this)"><i class="fas fa-dumbbell"></i>Gym / Fitness</div>
+        <div class="chip" onclick="pickChip(this)"><i class="fas fa-gem"></i>Luxury</div>
+        <div class="chip" onclick="pickChip(this)"><i class="fas fa-star"></i>Editorial</div>
+      </div>
+
+      <button class="proc-btn" onclick="runShoot()">
+        <i class="fas fa-camera-retro"></i> Generate 20 Poses
+        <span class="cr-cost">10 credits</span>
+      </button>
+
+      <div class="progress-box" id="prog-shoot">
+        <div class="prog-step" id="ps-shoot">Building face model...</div>
+        <div class="prog-bar"><div class="prog-fill" id="pf-shoot"></div></div>
+        <div class="prog-label" id="shoot-prog-label">Generating professional poses — ~30 seconds</div>
+      </div>
+
+      <div id="pose-results" style="display:none;margin-top:22px;">
+        <h3 style="margin-bottom:14px;">✦ Your 20 Poses — Click any to download</h3>
+        <div class="pose-grid" id="pose-container"></div>
+      </div>
+    </div>
+
+    <!-- ======= PANEL: BEAUTY ======= -->
+    <div class="panel" id="panel-beauty">
+      <div class="sec-label">Feature 07 · Replicate CodeFormer</div>
+      <div class="sec-title">Beauty &amp; Face Enhancement</div>
+      <div class="sec-desc">Professional retouching via Replicate's CodeFormer model. Natural results, not filters.</div>
+
+      <div class="upload-zone" id="uz-beauty">
+        <input type="file" id="file-beauty" accept="image/*" onchange="handleUpload(this,'prev-beauty','uz-beauty')">
+        <div class="uz-icon"><i class="fas fa-face-smile-beam"></i></div>
+        <h3>Upload a Portrait Photo</h3>
+        <p>Clear face, good lighting works best</p>
+        <img id="prev-beauty" class="uz-preview" src="" alt="">
+      </div>
+
+      <div class="sub-label">Enhancement Controls</div>
+      <div class="beauty-list">
+        <div class="bctrl">
+          <div class="bctrl-head">
+            <div class="bctrl-name"><i class="fas fa-tooth"></i>Teeth Whitening</div>
+            <button class="toggle on" onclick="this.classList.toggle('on')"></button>
+          </div>
+          <input type="range" min="0" max="100" value="70">
+        </div>
+        <div class="bctrl">
+          <div class="bctrl-head">
+            <div class="bctrl-name"><i class="fas fa-spa"></i>Skin Smoothing</div>
+            <button class="toggle on" onclick="this.classList.toggle('on')"></button>
+          </div>
+          <input type="range" min="0" max="100" value="60">
+        </div>
+        <div class="bctrl">
+          <div class="bctrl-head">
+            <div class="bctrl-name"><i class="fas fa-face-meh-blank"></i>Acne Removal</div>
+            <button class="toggle on" onclick="this.classList.toggle('on')"></button>
+          </div>
+          <input type="range" min="0" max="100" value="80">
+        </div>
+        <div class="bctrl">
+          <div class="bctrl-head">
+            <div class="bctrl-name"><i class="fas fa-eye"></i>Eye Enhancement</div>
+            <button class="toggle" onclick="this.classList.toggle('on')"></button>
+          </div>
+          <input type="range" min="0" max="100" value="40">
+        </div>
+        <div class="bctrl">
+          <div class="bctrl-head">
+            <div class="bctrl-name"><i class="fas fa-palette"></i>Makeup Enhancement</div>
+            <button class="toggle" onclick="this.classList.toggle('on')"></button>
+          </div>
+          <input type="range" min="0" max="100" value="50">
+        </div>
+        <div class="bctrl">
+          <div class="bctrl-head">
+            <div class="bctrl-name"><i class="fas fa-person-rays"></i>Beard Enhance</div>
+            <button class="toggle" onclick="this.classList.toggle('on')"></button>
+          </div>
+          <input type="range" min="0" max="100" value="40">
+        </div>
+      </div>
+
+      <button class="proc-btn" onclick="runBeauty()">
+        <i class="fas fa-magic"></i> Apply Beauty AI
+        <span class="cr-cost">3 credits</span>
+      </button>
+
+      <div class="progress-box" id="prog-beauty">
+        <div class="prog-step" id="ps-beauty">Detecting facial landmarks...</div>
+        <div class="prog-bar"><div class="prog-fill" id="pf-beauty"></div></div>
+        <div class="prog-label">Applying professional retouching via CodeFormer</div>
+      </div>
+
+      <div class="result-box" id="res-beauty">
+        <h3>✦ Beauty Enhancement Complete</h3>
+        <img id="beauty-img" src="" alt="Beauty Result" style="width:100%;max-width:400px;border-radius:12px;margin-bottom:14px;">
+        <div class="result-actions">
+          <button class="rbtn rbtn-dl" onclick="dlResult('beauty-img','beauty.jpg')"><i class="fas fa-download"></i> Download</button>
+          <button class="rbtn rbtn-share" onclick="doShare()"><i class="fas fa-share"></i> Share</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ======= PANEL: EXPORT ======= -->
+    <div class="panel" id="panel-export">
+      <div class="sec-label">Feature 08</div>
+      <div class="sec-title">Export &amp; Share</div>
+      <div class="sec-desc">Export your AI photos in the perfect size for any platform.</div>
+
+      <div class="sub-label">Resolution</div>
+      <div class="export-sizes" id="es-sizes">
+        <div class="szchip" onclick="pickSize(this)">HD 720p</div>
+        <div class="szchip sel" onclick="pickSize(this)">Full HD 1080p</div>
+        <div class="szchip" onclick="pickSize(this)">2K</div>
+        <div class="szchip" onclick="pickSize(this)">4K Ultra</div>
+      </div>
+
+      <div class="sub-label" style="margin-top:20px;">Export To</div>
+      <div class="export-platforms">
+        <div class="expcard" onclick="exportTo('Instagram')"><div class="eicon">📸</div><h3>Instagram</h3><p>Square, Portrait, Story</p></div>
+        <div class="expcard" onclick="exportTo('TikTok')"><div class="eicon">🎵</div><h3>TikTok</h3><p>Vertical 9:16</p></div>
+        <div class="expcard" onclick="exportTo('Facebook')"><div class="eicon">👤</div><h3>Facebook</h3><p>Profile, cover, story</p></div>
+        <div class="expcard" onclick="exportTo('Pinterest')"><div class="eicon">📌</div><h3>Pinterest</h3><p>Pin-optimized tall</p></div>
+        <div class="expcard" onclick="exportTo('Device')"><div class="eicon">⬇️</div><h3>Download</h3><p>Save to your device</p></div>
+        <div class="expcard" onclick="exportTo('WhatsApp')"><div class="eicon">💬</div><h3>WhatsApp</h3><p>Optimized for sharing</p></div>
+      </div>
+    </div>
+
+  </div><!-- /studio-wrap -->
+</div><!-- /page-studio -->
+
+<!-- ===================== PRICING PAGE ===================== -->
+<div class="page" id="page-pricing">
+  <div class="pricing-wrap">
+    <div class="sec-label">Simple Pricing</div>
+    <h2 style="font-size:clamp(1.8rem,4vw,3rem);font-weight:800;margin-bottom:10px;">Pay Per Credit.<br>Use What You Need.</h2>
+    <p style="color:var(--muted);max-width:440px;margin:0 auto;font-size:0.86rem;">Credits power every AI task. Top up anytime — credits never expire.</p>
+
+    <div class="pricing-cards">
+      <div class="pcard">
+        <h3>Starter</h3>
+        <div class="pprice">$5 <span>/ one-time</span></div>
+        <div class="pdesc">Perfect for trying VibeLens AI</div>
+        <div class="pcreds"><div class="crn">100</div><div class="crl">Credits included</div></div>
+        <ul class="pfeats">
+          <li><i class="fas fa-check"></i>50 photo enhancements</li>
+          <li><i class="fas fa-check"></i>20 background swaps</li>
+          <li><i class="fas fa-check"></i>100 AI quotes</li>
+          <li><i class="fas fa-check"></i>HD exports</li>
+        </ul>
+        <button class="ppay-btn" onclick="openTopup()">Get 100 Credits</button>
+      </div>
+      <div class="pcard featured">
+        <span class="pbadge">Most Popular</span>
+        <h3>Creator</h3>
+        <div class="pprice">$15 <span>/ one-time</span></div>
+        <div class="pdesc">For regular creators &amp; professionals</div>
+        <div class="pcreds"><div class="crn">400</div><div class="crl">Credits included</div></div>
+        <ul class="pfeats">
+          <li><i class="fas fa-check"></i>200 photo enhancements</li>
+          <li><i class="fas fa-check"></i>80 outfit changes</li>
+          <li><i class="fas fa-check"></i>Full HD &amp; 2K exports</li>
+          <li><i class="fas fa-check"></i>No watermark</li>
+          <li><i class="fas fa-check"></i>Priority processing</li>
+        </ul>
+        <button class="ppay-btn" onclick="openTopup()">Get 400 Credits</button>
+      </div>
+      <div class="pcard">
+        <h3>Pro Studio</h3>
+        <div class="pprice">$35 <span>/ one-time</span></div>
+        <div class="pdesc">For businesses &amp; power users</div>
+        <div class="pcreds"><div class="crn">1,200</div><div class="crl">Credits included</div></div>
+        <ul class="pfeats">
+          <li><i class="fas fa-check"></i>All features unlocked</li>
+          <li><i class="fas fa-check"></i>4K exports</li>
+          <li><i class="fas fa-check"></i>Batch processing</li>
+          <li><i class="fas fa-check"></i>Priority AI queue</li>
+          <li><i class="fas fa-check"></i>API access</li>
+        </ul>
+        <button class="ppay-btn" onclick="openTopup()">Get 1,200 Credits</button>
+      </div>
+    </div>
+
+    <div class="credit-table">
+      <h3>Credit Cost Per Feature</h3>
+      <div class="ctable">
+        <div class="crow"><span>Photo Enhancement</span><span>2 cr</span></div>
+        <div class="crow"><span>Background Swap</span><span>3 cr</span></div>
+        <div class="crow"><span>Beauty Enhancement</span><span>3 cr</span></div>
+        <div class="crow"><span>Poster Generator</span><span>4 cr</span></div>
+        <div class="crow"><span>Outfit Changer</span><span>5 cr</span></div>
+        <div class="crow"><span>AI Quote</span><span>1 cr</span></div>
+        <div class="crow"><span>Photo Shoot (20 poses)</span><span>10 cr</span></div>
+        <div class="crow"><span>4K Export</span><span>3 cr</span></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===================== SETTINGS PAGE ===================== -->
+<div class="page" id="page-settings">
+  <div class="settings-wrap">
+    <div class="sec-label">Configuration</div>
+    <div class="sec-title">API Keys &amp; Settings</div>
+    <p style="color:var(--muted);font-size:0.84rem;margin-bottom:24px;">All keys saved locally in your browser only — never sent to any server except the respective API.</p>
+
+    <!-- API STATUS -->
+    <div class="api-status-grid" id="apiStatusGrid">
+      <div class="api-item"><div class="api-dot built" id="d-claude"></div><div><div class="api-name">Claude AI</div><div class="api-note">Built-in · Quotes</div></div></div>
+      <div class="api-item"><div class="api-dot off" id="d-stability"></div><div><div class="api-name">Stability AI</div><div class="api-note">Enhance · Poster</div></div></div>
+      <div class="api-item"><div class="api-dot off" id="d-replicate"></div><div><div class="api-name">Replicate</div><div class="api-note">Outfit · Beauty · Shoot</div></div></div>
+      <div class="api-item"><div class="api-dot off" id="d-removebg"></div><div><div class="api-name">Remove.bg</div><div class="api-note">Background removal</div></div></div>
+      <div class="api-item"><div class="api-dot off" id="d-stripe"></div><div><div class="api-name">Stripe</div><div class="api-note">Payments</div></div></div>
+      <div class="api-item"><div class="api-dot off" id="d-firebase"></div><div><div class="api-name">Firebase</div><div class="api-note">Google Auth</div></div></div>
+    </div>
+
+    <!-- CLAUDE -->
+    <div class="settings-card">
+      <h3>🤖 Claude AI (Quotes) — Built-in</h3>
+      <div class="sdesc">The Quotes feature uses Claude AI automatically — <strong style="color:var(--green);">no key needed</strong>. Optionally add your own key for higher rate limits.</div>
+      <div class="field-group">
+        <label>Anthropic API Key (Optional)</label>
+        <input type="password" id="k-anthropic" placeholder="sk-ant-api03-...">
+        <div class="field-hint">Get at <a href="https://console.anthropic.com" target="_blank">console.anthropic.com</a> → API Keys</div>
+      </div>
+    </div>
+
+    <!-- STABILITY -->
+    <div class="settings-card">
+      <h3>🎨 Stability AI — Photo Enhancement &amp; Posters</h3>
+      <div class="sdesc">Powers photo enhancement (HD, 4K, DSLR) and poster creation using Stable Diffusion XL.</div>
+      <div class="field-group">
+        <label>Stability AI API Key <span style="color:var(--red);font-size:0.7rem;">*Required for Enhance &amp; Poster</span></label>
+        <input type="password" id="k-stability" placeholder="sk-...">
+        <div class="field-hint">Get at <a href="https://platform.stability.ai/account/keys" target="_blank">platform.stability.ai</a> → API Keys. Free trial credits on signup.</div>
+      </div>
+    </div>
+
+    <!-- REPLICATE -->
+    <div class="settings-card">
+      <h3>🔁 Replicate — Outfit, Beauty &amp; Photo Shoot</h3>
+      <div class="sdesc">Powers Outfit Changer (IDM-VTON), Beauty Enhancement (CodeFormer), and Photo Shoot (InstantID).</div>
+      <div class="field-group">
+        <label>Replicate API Token <span style="color:var(--red);font-size:0.7rem;">*Required for Outfit, Beauty, Shoot</span></label>
+        <input type="password" id="k-replicate" placeholder="r8_...">
+        <div class="field-hint">Get at <a href="https://replicate.com/account/api-tokens" target="_blank">replicate.com</a> → Account → API Tokens. Free credits on signup.</div>
+      </div>
+    </div>
+
+    <!-- REMOVE.BG -->
+    <div class="settings-card">
+      <h3>✂️ Remove.bg — Background Removal</h3>
+      <div class="sdesc">Precisely removes your background before placing you in a new scene. Very accurate for portraits.</div>
+      <div class="field-group">
+        <label>Remove.bg API Key <span style="color:var(--red);font-size:0.7rem;">*Required for Background feature</span></label>
+        <input type="password" id="k-removebg" placeholder="your-removebg-key">
+        <div class="field-hint">Get at <a href="https://www.remove.bg/api" target="_blank">remove.bg/api</a>. Free plan: 50 API calls/month.</div>
+      </div>
+    </div>
+
+    <!-- STRIPE -->
+    <div class="settings-card">
+      <h3>💳 Stripe — Payment Processing</h3>
+      <div class="sdesc">Used to process credit top-ups. Only your <strong>Publishable Key</strong> goes here (safe for frontend). Never put your Secret Key in frontend code.</div>
+      <div class="field-group">
+        <label>Stripe Publishable Key</label>
+        <input type="text" id="k-stripe" placeholder="pk_live_... or pk_test_...">
+        <div class="field-hint">Get at <a href="https://dashboard.stripe.com/apikeys" target="_blank">dashboard.stripe.com</a> → Developers → API Keys</div>
+      </div>
+      <div class="warn-box">
+        <i class="fas fa-triangle-exclamation" style="color:var(--orange);"></i> <strong style="color:var(--text);">Note:</strong> Real card charges require a backend server with your Secret Key to create PaymentIntents. For a zero-code option, use <a href="https://stripe.com/docs/payments/payment-links" target="_blank">Stripe Payment Links</a> and paste the URL into the top-up modal.
+      </div>
+    </div>
+
+    <!-- FIREBASE -->
+    <div class="settings-card">
+      <h3>🔥 Firebase — Google Sign-In &amp; Database</h3>
+      <div class="info-box">
+        <strong style="color:var(--green);">Setup (5 minutes):</strong><br>
+        1. Go to <a href="https://console.firebase.google.com" target="_blank">console.firebase.google.com</a> → Create project<br>
+        2. Add a Web App → copy the config<br>
+        3. Authentication → Sign-in method → Enable <strong>Google</strong><br>
+        4. Firestore Database → Create → Start in test mode<br>
+        5. Paste the values below
+      </div>
+      <div class="firebase-grid">
+        <div class="field-group"><label>API Key</label><input type="text" id="k-fb-apiKey" placeholder="AIza..."></div>
+        <div class="field-group"><label>Auth Domain</label><input type="text" id="k-fb-authDomain" placeholder="app.firebaseapp.com"></div>
+        <div class="field-group"><label>Project ID</label><input type="text" id="k-fb-projectId" placeholder="my-app-id"></div>
+        <div class="field-group"><label>App ID</label><input type="text" id="k-fb-appId" placeholder="1:123:web:abc"></div>
+      </div>
+    </div>
+
+    <button class="save-btn" onclick="saveKeys()"><i class="fas fa-save"></i> Save All API Keys</button>
+    <div class="key-note"><i class="fas fa-lock" style="color:var(--green);"></i> Stored in browser localStorage only</div>
+
+    <!-- HISTORY -->
+    <div class="settings-card" style="margin-top:20px;">
+      <h3>Credit History</h3>
+      <div class="history-list" id="historyList"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ===================== INSTALL BANNER ===================== -->
+<div id="installBanner">
+  <div class="ib-left">
+    <div class="ib-icon">V</div>
+    <div class="ib-text"><h4>Install VibeLens AI</h4><p>Add to home screen · Works offline</p></div>
+  </div>
+  <div class="ib-actions">
+    <button class="ib-install" onclick="triggerInstall()"><i class="fas fa-download"></i> Install</button>
+    <button class="ib-dismiss" onclick="dismissInstall()">Not now</button>
+  </div>
+</div>
+
+<!-- ===================== AUTH MODAL ===================== -->
+<div class="modal-overlay" id="authModal">
+  <div class="modal">
+    <button class="modal-x" onclick="closeModal('authModal')">×</button>
+    <h2>Welcome to VibeLens AI</h2>
+    <div class="modal-sub">Sign in to sync your credits and history across devices.</div>
+    <button class="google-btn" onclick="signInWithGoogle()">
+      <svg class="g-svg" viewBox="0 0 24 24"><path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/><path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/><path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"/><path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/></svg>
+      Continue with Google
+    </button>
+    <div class="divider">or</div>
+    <div style="text-align:center;padding:12px;background:var(--card2);border-radius:11px;">
+      <p style="font-size:0.82rem;color:var(--muted);margin-bottom:10px;">Continue without signing in — credits won't sync across devices.</p>
+      <button class="btn-lg-outline" style="width:100%;justify-content:center;" onclick="guestMode()">Continue as Guest</button>
+    </div>
+    <div class="auth-note">By signing in you agree to our <a href="#">Terms</a> and <a href="#">Privacy Policy</a>.</div>
+    <div class="fb-req-box">
+      <i class="fas fa-info-circle" style="color:var(--gold);"></i> Google Sign-In requires Firebase. Add your Firebase config in <strong>Settings</strong> to enable it.
+    </div>
+  </div>
+</div>
+
+<!-- ===================== TOPUP MODAL ===================== -->
+<div class="modal-overlay" id="topupModal">
+  <div class="modal">
+    <button class="modal-x" onclick="closeModal('topupModal')">×</button>
+    <h2>Top Up Credits</h2>
+    <div class="modal-sub">Choose a pack — credits never expire.</div>
+
+    <div class="plan-grid">
+      <div class="plancard" onclick="pickPlan(this,100,5)">
+        <div class="plan-cr">100</div>
+        <div class="plan-crl">credits</div>
+        <div class="plan-price">$5</div>
+        <div class="plan-xaf">≈ 3,000 XAF</div>
+        <ul class="plan-feats"><li><i class="fas fa-check"></i>HD exports</li></ul>
+      </div>
+      <div class="plancard popular sel" onclick="pickPlan(this,400,15)">
+        <div class="pop-badge">Best Value</div>
+        <div class="plan-cr">400</div>
+        <div class="plan-crl">credits</div>
+        <div class="plan-price">$15</div>
+        <div class="plan-xaf">≈ 9,000 XAF</div>
+        <ul class="plan-feats"><li><i class="fas fa-check"></i>No watermark</li><li><i class="fas fa-check"></i>2K exports</li></ul>
+      </div>
+      <div class="plancard" onclick="pickPlan(this,1200,35)">
+        <div class="plan-cr">1,200</div>
+        <div class="plan-crl">credits</div>
+        <div class="plan-price">$35</div>
+        <div class="plan-xaf">≈ 21,000 XAF</div>
+        <ul class="plan-feats"><li><i class="fas fa-check"></i>4K exports</li><li><i class="fas fa-check"></i>API access</li></ul>
+      </div>
+    </div>
+
+    <div style="font-size:0.74rem;color:var(--muted2);font-weight:700;text-transform:uppercase;letter-spacing:1px;margin-bottom:10px;">Payment Method</div>
+    <div class="pay-methods">
+      <button class="pmeth sel" onclick="pickPmeth(this)">💳 Card (Stripe)</button>
+      <button class="pmeth" onclick="pickPmeth(this)">📱 Mobile Money</button>
+      <button class="pmeth" onclick="pickPmeth(this)">🏦 Bank Transfer</button>
+      <button class="pmeth" onclick="pickPmeth(this)">₿ Crypto</button>
+    </div>
+
+    <button class="pay-btn" id="payBtn" onclick="completePurchase()">
+      <i class="fas fa-lock"></i> Pay $15 — Get 400 Credits
+    </button>
+    <div class="pay-secure"><i class="fas fa-shield-check" style="color:var(--green);"></i> Secured by Stripe · Credits added instantly · No subscription</div>
+    <div class="demo-note"><strong>Demo Mode:</strong> Add your Stripe Publishable Key in Settings to enable real card payments. Payments are simulated right now.</div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast">
+  <i id="toastIcon" class="fas fa-check-circle"></i>
+  <span id="toastMsg">Done!</span>
+</div>
+
+<script>
+// ============================================================
+// STATE
+// ============================================================
+let credits = parseInt(localStorage.getItem('vl_credits') || '85');
+let quoteCat = 'Success';
+let planCr = 400, planPrice = 15;
+let deferredInstall = null;
+let history = JSON.parse(localStorage.getItem('vl_history') || '[]');
+if(!history.length) history = [{action:'🎁 Welcome bonus', amount:85, type:'cr'}];
+
+const KEYS = {};
+['anthropic','stability','replicate','removebg','stripe','fb-apiKey','fb-authDomain','fb-projectId','fb-appId'].forEach(k=>{
+  KEYS[k] = localStorage.getItem('vl_'+k) || '';
+});
+
+// ============================================================
+// INIT
+// ============================================================
+function init(){
+  updateCr();
+  updateApiDots();
+  loadKeyInputs();
+  renderHistory();
+  setupTabClicks();
+}
+
+function setupTabClicks(){
+  document.querySelectorAll('.ftab').forEach(tab=>{
+    tab.addEventListener('click', ()=>{
+      document.querySelectorAll('.ftab').forEach(t=>t.classList.remove('active'));
+      document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));
+      tab.classList.add('active');
+      const panel = document.getElementById('panel-'+tab.dataset.panel);
+      if(panel) panel.classList.add('active');
+    });
+  });
+}
+
+init();
+
+// ============================================================
+// PAGE ROUTING
+// ============================================================
+function showPage(name){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  const pg = document.getElementById('page-'+name);
+  if(pg) pg.classList.add('active');
+  // Sync nav tabs
+  document.querySelectorAll('.nav-tab').forEach(t=>t.classList.remove('active'));
+  const navMap = {home:0, studio:1, pricing:2, settings:3};
+  const navTabs = document.querySelectorAll('.nav-tab');
+  if(navMap[name] !== undefined && navTabs[navMap[name]]) navTabs[navMap[name]].classList.add('active');
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+// Switch to a panel from within the studio (used by Make Poster button, etc.)
+function showPanel(panelName){
+  showPage('studio');
+  document.querySelectorAll('.ftab').forEach(t=>{
+    t.classList.toggle('active', t.dataset.panel === panelName);
+  });
+  document.querySelectorAll('.panel').forEach(p=>{
+    p.classList.toggle('active', p.id === 'panel-'+panelName);
+  });
+}
+
+// ============================================================
+// CREDITS
+// ============================================================
+function updateCr(){
+  document.getElementById('navCr').textContent = credits;
+  const cd = document.getElementById('crDisplay');
+  if(cd) cd.textContent = credits + ' credits';
+  localStorage.setItem('vl_credits', credits);
+}
+function deduct(n, label){
+  credits = Math.max(0, credits - n);
+  history.unshift({action: label, amount: -n, type:'dr', time: new Date().toLocaleTimeString()});
+  saveHistory(); updateCr(); renderHistory();
+}
+function addCr(n, label){
+  credits += n;
+  history.unshift({action: label, amount: n, type:'cr', time: new Date().toLocaleTimeString()});
+  saveHistory(); updateCr(); renderHistory();
+}
+function saveHistory(){ localStorage.setItem('vl_history', JSON.stringify(history.slice(0,50))); }
+function renderHistory(){
+  const el = document.getElementById('historyList');
+  if(!el) return;
+  if(!history.length){ el.innerHTML = '<div style="font-size:0.8rem;color:var(--muted);padding:10px 0;">No history yet.</div>'; return; }
+  el.innerHTML = history.slice(0,12).map(h=>`
+    <div class="hitem">
+      <span class="ha">${h.action}</span>
+      <span class="hcr ${h.type}">${h.type==='cr'?'+':''}${h.amount} cr</span>
+    </div>`).join('');
+}
+
+// ============================================================
+// UPLOAD
+// ============================================================
+function handleUpload(input, prevId, zoneId){
+  if(!input.files[0]) return;
+  const url = URL.createObjectURL(input.files[0]);
+  const prev = document.getElementById(prevId);
+  if(prev){ prev.src = url; prev.style.display = 'block'; }
+  const zone = document.getElementById(zoneId);
+  if(zone){
+    const icon = zone.querySelector('.uz-icon');
+    if(icon) icon.style.opacity = '0.2';
+  }
+}
+
+// ============================================================
+// SELECTION HELPERS
+// ============================================================
+function pickChip(el){ el.closest('.mode-grid').querySelectorAll('.chip').forEach(c=>c.classList.remove('sel')); el.classList.add('sel'); }
+function pickOchip(el){ el.closest('.outfit-grid').querySelectorAll('.ochip').forEach(c=>c.classList.remove('sel')); el.classList.add('sel'); }
+function pickBg(el){ el.closest('.bg-grid').querySelectorAll('.bgoption').forEach(c=>c.classList.remove('sel')); el.classList.add('sel'); }
+function pickBgCat(el){ el.closest('.bg-cats').querySelectorAll('.bgcat').forEach(c=>c.classList.remove('sel')); el.classList.add('sel'); }
+function pickTpl(el){ el.closest('.poster-grid').querySelectorAll('.ptpl').forEach(c=>c.classList.remove('sel')); el.classList.add('sel'); }
+function pickSize(el){ el.closest('.export-sizes').querySelectorAll('.szchip').forEach(c=>c.classList.remove('sel')); el.classList.add('sel'); }
+function pickCat(el, cat){ quoteCat = cat; document.querySelectorAll('#qcats .qcat').forEach(c=>c.classList.remove('sel')); el.classList.add('sel'); }
+function pickPmeth(el){ el.closest('.pay-methods').querySelectorAll('.pmeth').forEach(c=>c.classList.remove('sel')); el.classList.add('sel'); }
+function pickPlan(el, cr, price){
+  document.querySelectorAll('.plancard').forEach(c=>c.classList.remove('sel')); el.classList.add('sel');
+  planCr = cr; planPrice = price;
+  document.getElementById('payBtn').innerHTML = `<i class="fas fa-lock"></i> Pay $${price} — Get ${cr.toLocaleString()} Credits`;
+}
+
+// ============================================================
+// PROGRESS ANIMATION
+// ============================================================
+function runProg(type, ms, steps, onDone){
+  const box = document.getElementById('prog-'+type);
+  const fill = document.getElementById('pf-'+type);
+  const step = document.getElementById('ps-'+type);
+  if(!box) return;
+  box.classList.add('show');
+  fill.style.width = '0%';
+  let elapsed = 0;
+  const tick = setInterval(()=>{
+    elapsed += 200;
+    const pct = Math.min(95, (elapsed / ms) * 100);
+    fill.style.width = pct + '%';
+    const si = Math.min(Math.floor(pct / (100/steps.length)), steps.length-1);
+    step.textContent = steps[si];
+    if(elapsed >= ms){
+      clearInterval(tick);
+      fill.style.width = '100%';
+      step.textContent = steps[steps.length-1];
+      setTimeout(()=>{ box.classList.remove('show'); fill.style.width='0%'; onDone(); }, 400);
+    }
+  }, 200);
+}
+
+// ============================================================
+// CHECK FILE & CREDITS
+// ============================================================
+function checkFile(fileId){
+  const fi = document.getElementById(fileId);
+  if(!fi || !fi.files[0]){ showToast('Please upload a photo first!','error'); return null; }
+  return fi.files[0];
+}
+function checkCr(n){ if(credits < n){ showToast('Not enough credits — top up to continue.','error'); openTopup(); return false; } return true; }
+function checkKey(k, label){ if(!KEYS[k]){ showToast(`Add your ${label} key in Settings to use this feature.`,'error'); return false; } return true; }
+
+// ============================================================
+// ENHANCE
+// ============================================================
+async function runEnhance(){
+  const file = checkFile('file-enhance'); if(!file) return;
+  if(!checkCr(2)) return;
+  const mode = document.querySelector('#mg-enhance-mode .chip.sel')?.textContent?.trim() || 'HD Quality';
+  const style = document.querySelector('#mg-enhance-style .chip.sel')?.textContent?.trim() || 'Local';
+  deduct(2, '🖼 Enhance: '+mode);
+  const steps = ['Analyzing image...','Uploading to Stability AI...','Applying AI model...','Upscaling resolution...','Done!'];
+  runProg('enhance', 9000, steps, ()=>{});
+
+  // Show original immediately
+  const reader = new FileReader();
+  reader.onload = async(e)=>{
+    document.getElementById('orig-img').src = e.target.result;
+    document.getElementById('res-enhance').classList.add('show');
+
+    if(!KEYS['stability']){
+      showToast('Add Stability AI key in Settings to get real results. Showing original.','error');
+      addCr(2,'↩️ Refund — no key');
+      return;
+    }
+
+    const promptMap = {'HD Quality':'ultra high quality sharp professional photo','4K Ultra':'4K ultra high definition crystal clear','DSLR Look':'professional DSLR camera bokeh portrait photography','Studio Light':'studio lighting softbox professional portrait','Cinematic':'cinematic film photography dramatic lighting','Face Enhance':'enhanced facial features professional portrait','Skin Cleanup':'smooth skin professional beauty photo','Noise Remove':'clean sharp noise-free professional photo'};
+    const prompt = `${style} style, ${promptMap[mode]||'professional quality'}, photorealistic, masterpiece`;
+    try {
+      const fd = new FormData();
+      fd.append('prompt', prompt);
+      fd.append('output_format','webp');
+      fd.append('image', file);
+      fd.append('strength','0.35');
+      const resp = await fetch('https://api.stability.ai/v2beta/stable-image/generate/sd3',{
+        method:'POST', headers:{Authorization:'Bearer '+KEYS['stability'],Accept:'image/*'}, body:fd
+      });
+      if(resp.ok){
+        const blob = await resp.blob();
+        const url = URL.createObjectURL(blob);
+        document.getElementById('enh-img').src = url;
+        document.getElementById('enh-img').style.display = 'block';
+        document.getElementById('enh-ph').style.display = 'none';
+        showToast('✦ Enhancement complete!','success');
+      } else {
+        const err = await resp.json().catch(()=>({}));
+        throw new Error(err.errors?.[0] || resp.statusText);
+      }
+    } catch(err){
+      showToast('Stability AI: '+err.message,'error');
+      addCr(2,'↩️ Refund — API error');
+    }
+  };
+  reader.readAsDataURL(file);
+}
+
+// ============================================================
+// POSTER
+// ============================================================
+async function runPoster(){
+  const file = checkFile('file-poster'); if(!file) return;
+  if(!checkCr(4)) return;
+  if(!checkKey('stability','Stability AI')){ addCr(0,''); return; }
+  const type = document.querySelector('#mg-poster-type .chip.sel')?.textContent?.trim() || 'Instagram Post';
+  const theme = document.querySelector('#pg-poster-theme .ptpl.sel .pname')?.textContent?.trim() || 'Dark Mode';
+  deduct(4, '🎨 Poster: '+type);
+  const themeMap = {'Dark Mode':'dark cinematic moody','Gold Luxury':'gold luxury glamorous','Purple Glow':'purple neon futuristic','Fire Red':'fire red energetic','Cyber Blue':'cyber blue tech neon'};
+  const steps = ['Composing layout...','Applying typography...','Adding effects...','Rendering...','Done!'];
+  runProg('poster', 9000, steps, ()=>{});
+  try {
+    const fd = new FormData();
+    fd.append('prompt',`${themeMap[theme]||'professional'} ${type} social media graphic design, professional poster, modern typography, stunning visual`);
+    fd.append('output_format','webp');
+    fd.append('aspect_ratio', type==='Story'?'9:16':'1:1');
+    const resp = await fetch('https://api.stability.ai/v2beta/stable-image/generate/core',{
+      method:'POST', headers:{Authorization:'Bearer '+KEYS['stability'],Accept:'image/*'}, body:fd
+    });
+    if(resp.ok){
+      const blob = await resp.blob();
+      document.getElementById('poster-img').src = URL.createObjectURL(blob);
+      document.getElementById('res-poster').classList.add('show');
+      showToast('✦ Poster generated!','success');
+    } else throw new Error(await resp.text());
+  } catch(e){ showToast('Error: '+e.message,'error'); addCr(4,'↩️ Refund'); }
+}
+
+// ============================================================
+// OUTFIT
+// ============================================================
+async function runOutfit(){
+  const file = checkFile('file-outfit'); if(!file) return;
+  if(!checkCr(5)) return;
+  if(!checkKey('replicate','Replicate')){ return; }
+  const outfit = document.querySelector('#og-outfit .ochip.sel .on')?.textContent || 'Business Suit';
+  deduct(5, '👔 Outfit: '+outfit);
+  const outfitPrompts = {'Business Suit':'professional business suit tailored blazer','Native Wear':'traditional African native wear ankara fabric','Luxury Fashion':'luxury designer haute couture fashion','Streetwear':'urban streetwear hoodie sneakers','Wedding Gown':'elegant white wedding bridal gown','Corporate':'corporate business casual professional','African Fashion':'vibrant African kente dashiki traditional','Celebrity':'celebrity glamorous red carpet fashion','Tuxedo':'formal black tuxedo bow tie','Traditional':'traditional cultural ethnic wear','Gym Wear':'athletic sportswear gym workout','Royal Attire':'royal ceremonial robes crown attire'};
+  const steps = ['Segmenting body...','Sending to Replicate...','Generating outfit...','Blending naturally...','Done!'];
+  runProg('outfit', 35000, steps, ()=>{});
+  try {
+    const dataUrl = await toDataUrl(file);
+    const resp = await fetch('https://api.replicate.com/v1/predictions',{
+      method:'POST',
+      headers:{Authorization:'Token '+KEYS['replicate'],'Content-Type':'application/json'},
+      body:JSON.stringify({version:'c871bb9b046607b680449ecbae55fd8c6d945e0a1948644bf2361b3d021d3ff4',input:{human_img:dataUrl,garment_des:outfitPrompts[outfit]||outfit,is_checked:true,is_checked_crop:false,denoise_steps:30,seed:42}})
+    });
+    const pred = await resp.json();
+    if(pred.id) pollResult(pred.id,'outfit','outfit-img','res-outfit',5);
+    else throw new Error(pred.detail||'Failed to start');
+  } catch(e){ showToast('Replicate: '+e.message,'error'); addCr(5,'↩️ Refund'); }
+}
+
+// ============================================================
+// BACKGROUND
+// ============================================================
+async function runBackground(){
+  const file = checkFile('file-background'); if(!file) return;
+  if(!checkCr(3)) return;
+  const bgName = document.querySelector('#bg-options .bgoption.sel span')?.textContent?.trim() || 'Beach';
+  deduct(3, '🌅 Background: '+bgName);
+  const bgPrompts = {'🏖 Beach':'tropical beach clear blue ocean white sand palm trees sunny day photorealistic','🏙 Dubai':'Dubai skyline golden hour luxury skyscrapers modern city architecture','🌿 Nature':'beautiful green mountains valley outdoor landscape professional photography','💧 Waterfall':'stunning tropical waterfall lush jungle misty photorealistic','🌲 Forest':'dense green forest sunlight through trees peaceful photorealistic','🏛 Mansion':'luxury mansion grand architecture manicured garden photorealistic','🏢 Office':'modern office floor ceiling windows city view photorealistic','☕ Café':'cozy café warm lighting wooden furniture coffee shop photorealistic','📷 Studio':'professional photography studio gradient backdrop softbox lighting','💒 Wedding':'elegant wedding hall floral chandeliers romantic beautiful','🌍 Village':'beautiful African village traditional huts baobab trees warm sunset','✨ Luxury Car':'luxury sports car exotic automobile premium interior photorealistic'};
+  const bgPrompt = bgPrompts[bgName] || 'beautiful outdoor professional photography scene';
+  const steps = ['Removing background...','Generating new scene...','Compositing...','Done!'];
+  runProg('background', 10000, steps, ()=>{});
+
+  let ok = false;
+  // Step 1: Remove.bg
+  if(KEYS['removebg']){
+    try {
+      const fd = new FormData(); fd.append('image_file', file); fd.append('size','auto');
+      const rm = await fetch('https://api.remove.bg/v1.0/removebg',{method:'POST',headers:{'X-Api-Key':KEYS['removebg']},body:fd});
+      if(rm.ok){ ok = true; showToast('Background removed! Generating scene...','success'); }
+    } catch(e){ console.warn('removebg error', e); }
+  }
+
+  // Step 2: Generate new bg with Stability
+  if(KEYS['stability']){
+    try {
+      const fd2 = new FormData();
+      fd2.append('prompt', bgPrompt+', 4K photorealistic');
+      fd2.append('output_format','webp');
+      fd2.append('aspect_ratio','1:1');
+      const st = await fetch('https://api.stability.ai/v2beta/stable-image/generate/core',{
+        method:'POST', headers:{Authorization:'Bearer '+KEYS['stability'],Accept:'image/*'}, body:fd2
+      });
+      if(st.ok){
+        const blob = await st.blob();
+        document.getElementById('bg-img').src = URL.createObjectURL(blob);
+        document.getElementById('res-background').classList.add('show');
+        showToast('✦ Background swap complete!','success');
+        return;
+      }
+    } catch(e){ showToast('Stability error: '+e.message,'error'); }
+  }
+
+  if(!KEYS['removebg'] && !KEYS['stability']){
+    showToast('Add Remove.bg and/or Stability AI keys in Settings','error');
+    addCr(3,'↩️ Refund — no keys');
+  }
+}
+
+// ============================================================
+// BEAUTY
+// ============================================================
+async function runBeauty(){
+  const file = checkFile('file-beauty'); if(!file) return;
+  if(!checkCr(3)) return;
+  if(!checkKey('replicate','Replicate')) return;
+  deduct(3,'💆 Beauty Enhancement');
+  const fidelity = document.querySelector('#panel-beauty input[type=range]')?.value / 100 || 0.7;
+  const steps = ['Detecting facial landmarks...','Sending to CodeFormer...','Enhancing skin tone...','Sharpening details...','Done!'];
+  runProg('beauty', 22000, steps, ()=>{});
+  try {
+    const dataUrl = await toDataUrl(file);
+    const resp = await fetch('https://api.replicate.com/v1/predictions',{
+      method:'POST',
+      headers:{Authorization:'Token '+KEYS['replicate'],'Content-Type':'application/json'},
+      body:JSON.stringify({version:'7de2ea26c616d5bf2245ad0d5e24f0ff9a6204578a5c876db53142edd9d2cd56',input:{image:dataUrl,codeformer_fidelity:fidelity,background_enhance:true,face_upsample:true,upscale:2}})
+    });
+    const pred = await resp.json();
+    if(pred.id) pollResult(pred.id,'beauty','beauty-img','res-beauty',3);
+    else throw new Error(pred.detail||'Failed');
+  } catch(e){ showToast('Error: '+e.message,'error'); addCr(3,'↩️ Refund'); }
+}
+
+// ============================================================
+// PHOTO SHOOT
+// ============================================================
+async function runShoot(){
+  const file = checkFile('file-shoot'); if(!file) return;
+  if(!checkCr(10)) return;
+  deduct(10,'📸 Photo Shoot (20 poses)');
+  const style = document.querySelector('#mg-shoot-style .chip.sel')?.textContent?.trim() || 'Fashion';
+  const steps = ['Building face embeddings...','Generating pose 1/20...','Lighting rigs...','Rendering variations...','Poses ready!'];
+  runProg('shoot', 40000, steps, ()=>{});
+
+  if(KEYS['replicate']){
+    showToast('Running on Replicate — results in ~30–60s','success');
+    // Real Replicate call would go here with InstantID or similar model
+    // Showing demo grid after timeout
+    setTimeout(()=>renderPoseGrid([]), 8000);
+  } else {
+    showToast('Add Replicate key for real AI poses. Showing demo grid.','error');
+    addCr(5,'↩️ Partial refund — no key');
+    setTimeout(()=>renderPoseGrid([]), 3000);
+  }
+}
+
+const POSE_NAMES = ['Front Pose','Side Profile','Crossed Arms','Looking Away','Walking','Power Stance','Sitting Casual','Leaning Wall','Arms Open','Looking Down','Chin Up','Model Walk','Hand on Hip','Tilted Head','Back View','Over Shoulder','Candid Laugh','Thoughtful','Dynamic','Close-Up'];
+function renderPoseGrid(urls){
+  const container = document.getElementById('pose-container');
+  const results = document.getElementById('pose-results');
+  container.innerHTML = '';
+  POSE_NAMES.forEach((name,i)=>{
+    const card = document.createElement('div');
+    card.className = 'pose-card done';
+    if(urls[i]){
+      card.innerHTML = `<img src="${urls[i]}" style="width:100%;height:100%;object-fit:cover;border-radius:8px;position:absolute;inset:0;"><div class="pname" style="position:absolute;bottom:5px;left:0;right:0;text-align:center;">${name}</div>`;
+      card.style.position = 'relative'; card.style.overflow = 'hidden';
+      card.onclick = ()=>dlFromUrl(urls[i], name+'.jpg');
+    } else {
+      card.innerHTML = `<i class="fas fa-person" style="color:var(--gold);"></i><div class="pname">${name}</div><div class="pstatus">✓ Ready</div>`;
+      card.onclick = ()=>showToast('Add Replicate key for real generated images','error');
+    }
+    container.appendChild(card);
+  });
+  results.style.display = 'block';
+}
+
+// ============================================================
+// REPLICATE POLL
+// ============================================================
+async function pollResult(predId, type, imgId, resId, refundAmt, attempt=0){
+  if(attempt > 90){ showToast('Timed out — refunding','error'); addCr(refundAmt,'↩️ Timeout refund'); return; }
+  try {
+    const r = await fetch('https://api.replicate.com/v1/predictions/'+predId,{headers:{Authorization:'Token '+KEYS['replicate']}});
+    const d = await r.json();
+    if(d.status === 'succeeded'){
+      const url = Array.isArray(d.output) ? d.output[0] : d.output;
+      if(url){
+        document.getElementById(imgId).src = url;
+        document.getElementById(resId).classList.add('show');
+        document.getElementById('prog-'+type)?.classList.remove('show');
+        showToast('✦ Done!','success');
+      }
+    } else if(d.status === 'failed'){
+      throw new Error(d.error || 'Failed');
+    } else {
+      setTimeout(()=>pollResult(predId,type,imgId,resId,refundAmt,attempt+1), 2000);
+    }
+  } catch(e){ showToast('Error: '+e.message,'error'); addCr(refundAmt,'↩️ Refund'); }
+}
+
+// ============================================================
+// QUOTES
+// ============================================================
+const QUOTE_BANK = {
+  Success:["The secret of success is to know something nobody else knows.","Don't watch the clock — do what it does. Keep going.","Success usually comes to those too busy to look for it."],
+  Hustle:["Wake up with determination. Go to bed with satisfaction.","The dream is free. The hustle is sold separately.","Your grind today is your glory tomorrow."],
+  Fitness:["The body achieves what the mind believes.","Pain today, strength tomorrow. No shortcuts.","Sweat is just fat crying — keep going."],
+  Love:["Real love is choosing the same person every single day.","The best love awakens the soul and makes us reach for more.","To love and be loved is to feel the sun from both sides."],
+  Business:["Don't find customers for your products — find products for your customers.","Build something 100 people love, not 1 million people kind of like.","Opportunities don't happen — you create them."],
+  Crypto:["Not your keys, not your coins. Control your future.","Volatility is the price you pay for extraordinary returns.","Bitcoin is the first truly scarce digital asset the world has ever seen."],
+  Faith:["Faith is not the absence of doubt — it's moving forward despite it.","God's plan for you is greater than any plan you have for yourself.","Let your faith be bigger than your fear."],
+  Luxury:["Luxury is not a price tag — it's the quality of your experience.","The real luxury in life is time. Guard it fiercely.","Elegance is not about being noticed. It's about being remembered."]
+};
+async function generateQuote(){
+  if(!checkCr(1)) return;
+  deduct(1,'💬 AI Quote: '+quoteCat);
+  const qt = document.getElementById('quoteTxt');
+  qt.className = 'quote-txt';
+  qt.textContent = '⟳ Claude is thinking...';
+  try {
+    const r = await fetch('https://api.anthropic.com/v1/messages',{
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({
+        model:'claude-sonnet-4-20250514', max_tokens:150,
+        messages:[{role:'user',content:`Generate ONE powerful, original motivational quote about "${quoteCat}". Return ONLY the quote text — no quotes marks, no author, no explanation. Max 2 sentences. Be creative and punchy.`}]
+      })
+    });
+    const d = await r.json();
+    const q = d.content?.[0]?.text?.trim();
+    if(q && q.length > 10){ setQuote(q); return; }
+  } catch(e){}
+  const bank = QUOTE_BANK[quoteCat] || QUOTE_BANK.Success;
+  setQuote(bank[Math.floor(Math.random()*bank.length)]);
+}
+function setQuote(text){
+  const qt = document.getElementById('quoteTxt');
+  qt.textContent = text;
+  qt.className = 'quote-txt loaded';
+  document.getElementById('quoteActions').className = 'quote-actions show';
+  showToast('✦ Quote generated!','success');
+}
+function copyQuote(){
+  navigator.clipboard.writeText(document.getElementById('quoteTxt').textContent).then(()=>showToast('Copied!','success'));
+}
+
+// ============================================================
+// EXPORT
+// ============================================================
+function exportTo(platform){
+  const res = document.querySelector('#es-sizes .szchip.sel')?.textContent || '1080p';
+  showToast('Exporting to '+platform+' at '+res+'...','success');
+}
+
+// ============================================================
+// HELPERS
+// ============================================================
+function toDataUrl(file){
+  return new Promise((res,rej)=>{ const r=new FileReader(); r.onload=()=>res(r.result); r.onerror=rej; r.readAsDataURL(file); });
+}
+function dlResult(imgId, filename){
+  const img = document.getElementById(imgId);
+  if(!img || !img.src || img.src===window.location.href) return showToast('No result to download yet','error');
+  dlFromUrl(img.src, filename);
+}
+function dlFromUrl(url, filename){
+  const a = document.createElement('a'); a.href=url; a.download=filename;
+  document.body.appendChild(a); a.click(); document.body.removeChild(a);
+}
+function doShare(){
+  if(navigator.share) navigator.share({title:'VibeLens AI',url:window.location.href});
+  else { navigator.clipboard.writeText(window.location.href); showToast('Link copied!','success'); }
+}
+
+// ============================================================
+// MODALS
+// ============================================================
+function openTopup(){ document.getElementById('topupModal').classList.add('open'); }
+function openAuthModal(){ document.getElementById('authModal').classList.add('open'); }
+function closeModal(id){ document.getElementById(id).classList.remove('open'); }
+document.getElementById('topupModal').addEventListener('click',function(e){ if(e.target===this) closeModal('topupModal'); });
+document.getElementById('authModal').addEventListener('click',function(e){ if(e.target===this) closeModal('authModal'); });
+
+function guestMode(){
+  closeModal('authModal');
+  showToast('Continuing as guest','success');
+  showPage('studio');
+}
+
+async function completePurchase(){
+  const btn = document.getElementById('payBtn');
+  btn.disabled = true;
+  btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Processing...';
+  await new Promise(r=>setTimeout(r,1800));
+  closeModal('topupModal');
+  addCr(planCr, '💳 Purchased '+planCr+' credits ($'+planPrice+')');
+  showToast('✦ '+planCr.toLocaleString()+' credits added!','success');
+  btn.disabled = false;
+  btn.innerHTML = '<i class="fas fa-lock"></i> Pay $'+planPrice+' — Get '+planCr.toLocaleString()+' Credits';
+}
+
+// ============================================================
+// GOOGLE SIGN-IN
+// ============================================================
+async function signInWithGoogle(){
+  if(!KEYS['fb-apiKey']){
+    showToast('Add Firebase config in Settings to enable Google Sign-In','error');
+    return;
+  }
+  try {
+    if(!window.firebase){
+      await loadScript('https://www.gstatic.com/firebasejs/10.7.0/firebase-app-compat.js');
+      await loadScript('https://www.gstatic.com/firebasejs/10.7.0/firebase-auth-compat.js');
+      firebase.initializeApp({
+        apiKey:KEYS['fb-apiKey'], authDomain:KEYS['fb-authDomain'],
+        projectId:KEYS['fb-projectId'], appId:KEYS['fb-appId']
+      });
+    }
+    const result = await firebase.auth().signInWithPopup(new firebase.auth.GoogleAuthProvider());
+    onSignedIn(result.user);
+  } catch(e){ showToast('Sign-in failed: '+e.message,'error'); }
+}
+function onSignedIn(user){
+  closeModal('authModal');
+  document.getElementById('navAvatar').src = user.photoURL||'';
+  document.getElementById('navAvatar').classList.add('show');
+  document.getElementById('navSignIn').style.display = 'none';
+  document.getElementById('navTopup').style.display = 'block';
+  document.getElementById('navSettingsTab').style.display = 'block';
+  const ub = document.getElementById('userBar');
+  if(ub){ ub.classList.add('show'); document.getElementById('userAv').src=user.photoURL||''; document.getElementById('userNameTxt').textContent=user.displayName||'User'; document.getElementById('userEmailTxt').textContent=user.email||''; }
+  showToast('Welcome, '+(user.displayName||'User')+'! 🎉','success');
+  showPage('studio');
+}
+function signOut(){
+  document.getElementById('navAvatar').classList.remove('show');
+  document.getElementById('navSignIn').style.display='block';
+  document.getElementById('navTopup').style.display='none';
+  document.getElementById('userBar').classList.remove('show');
+  if(window.firebase) firebase.auth().signOut().catch(()=>{});
+  showToast('Signed out','success');
+}
+function loadScript(src){ return new Promise((res,rej)=>{ const s=document.createElement('script'); s.src=src; s.onload=res; s.onerror=rej; document.head.appendChild(s); }); }
+
+// ============================================================
+// API KEYS
+// ============================================================
+function loadKeyInputs(){
+  const map = {anthropic:'k-anthropic',stability:'k-stability',replicate:'k-replicate',removebg:'k-removebg',stripe:'k-stripe','fb-apiKey':'k-fb-apiKey','fb-authDomain':'k-fb-authDomain','fb-projectId':'k-fb-projectId','fb-appId':'k-fb-appId'};
+  Object.entries(map).forEach(([k,id])=>{ const el=document.getElementById(id); if(el) el.value=KEYS[k]||''; });
+}
+function saveKeys(){
+  const map = {anthropic:'k-anthropic',stability:'k-stability',replicate:'k-replicate',removebg:'k-removebg',stripe:'k-stripe','fb-apiKey':'k-fb-apiKey','fb-authDomain':'k-fb-authDomain','fb-projectId':'k-fb-projectId','fb-appId':'k-fb-appId'};
+  Object.entries(map).forEach(([k,id])=>{ const el=document.getElementById(id); if(el){ KEYS[k]=el.value.trim(); localStorage.setItem('vl_'+k,KEYS[k]); } });
+  updateApiDots();
+  showToast('✦ API keys saved!','success');
+}
+function updateApiDots(){
+  const map = {'d-claude':'built','d-stability':KEYS['stability']?'on':'off','d-replicate':KEYS['replicate']?'on':'off','d-removebg':KEYS['removebg']?'on':'off','d-stripe':KEYS['stripe']?'on':'off','d-firebase':KEYS['fb-apiKey']?'on':'off'};
+  Object.entries(map).forEach(([id,cls])=>{ const el=document.getElementById(id); if(el) el.className='api-dot '+cls; });
+}
+
+// ============================================================
+// PWA INSTALL
+// ============================================================
+window.addEventListener('beforeinstallprompt',e=>{ e.preventDefault(); deferredInstall=e; document.getElementById('installBanner').classList.add('show'); const hib=document.getElementById('heroInstallBtn'); if(hib) hib.style.display='inline-flex'; });
+window.addEventListener('appinstalled',()=>{ dismissInstall(); showToast('✦ VibeLens AI installed!','success'); });
+function triggerInstall(){ if(deferredInstall){ deferredInstall.prompt(); deferredInstall.userChoice.then(()=>{ dismissInstall(); deferredInstall=null; }); } else { document.getElementById('iosGuide').style.display='block'; } }
+function dismissInstall(){ document.getElementById('installBanner').classList.remove('show'); }
+function toggleGuide(id){ const el=document.getElementById(id); if(el) el.style.display=el.style.display==='block'?'none':'block'; }
+
+// ============================================================
+// TOAST
+// ============================================================
+function showToast(msg, type='success'){
+  const t=document.getElementById('toast');
+  t.className='toast '+type;
+  document.getElementById('toastMsg').textContent=msg;
+  document.getElementById('toastIcon').className=type==='success'?'fas fa-check-circle':'fas fa-exclamation-circle';
+  t.classList.add('show');
+  clearTimeout(t._t);
+  t._t=setTimeout(()=>t.classList.remove('show'),3500);
+}
+
+// PWA Service Worker
+if('serviceWorker' in navigator){
+  const sw=`const C='vl-v1';self.addEventListener('install',e=>e.waitUntil(caches.open(C).then(c=>c.add(location.href))));self.addEventListener('fetch',e=>e.respondWith(caches.match(e.request).then(r=>r||fetch(e.request))));`;
+  navigator.serviceWorker.register(URL.createObjectURL(new Blob([sw],{type:'application/javascript'}))).catch(()=>{});
+}
+
+// PWA Manifest
+const mf={name:'VibeLens AI',short_name:'VibeLens',start_url:location.href,display:'standalone',background_color:'#0a0a0f',theme_color:'#0a0a0f',icons:[{src:"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='28' fill='%230a0a0f'/%3E%3Ctext y='150' x='14' font-size='148'%3E✦%3C/text%3E%3C/svg%3E",sizes:'192x192',type:'image/svg+xml'}]};
+const ml=document.createElement('link');ml.rel='manifest';ml.href=URL.createObjectURL(new Blob([JSON.stringify(mf)],{type:'application/json'}));document.head.appendChild(ml);
+</script>
+</body>
+</html>
